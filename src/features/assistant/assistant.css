@@ -1,0 +1,31 @@
+/* ---------- Hilfsmodus: Brett-Markierungen ---------- */
+.as-hang {
+  position: absolute; inset: 0;
+  border-radius: 2px;
+}
+.as-hang-own { box-shadow: inset 0 0 0 3px rgba(239, 68, 68, 0.9); background: radial-gradient(circle, transparent 55%, rgba(239, 68, 68, 0.25) 100%); }
+.as-hang-opp { box-shadow: inset 0 0 0 3px rgba(34, 197, 94, 0.85); }
+
+.as-pin {
+  position: absolute; top: 4%; left: 4%;
+  width: 30%; height: 30%;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+.as-pin svg { width: 68%; height: 68%; fill: #fff; transform: rotate(-10deg); }
+.as-pin-own { background: #dc2626; }
+.as-pin-opp { background: #2563eb; }
+
+/* ---------- Hilfsmodus: Panel ---------- */
+.assistant-panel { display: flex; flex-direction: column; gap: 0.45rem; max-height: 340px; overflow-y: auto; }
+.as-eval { display: flex; align-items: center; gap: 0.6rem; font-size: 0.8rem; color: var(--muted); }
+.as-eval-bar { flex: 0 0 72px; height: 8px; border-radius: 999px; background: #0f1115; overflow: hidden; border: 1px solid var(--border); }
+.as-eval-fill { height: 100%; background: #eceef2; transition: width 0.35s ease; }
+.hint-good { border-color: #22c55e; }
+.hint-title { font-weight: 700; margin-bottom: 0.15rem; }
+.hint-danger { background: rgba(239, 68, 68, 0.1); }
+.hint-danger .hint-title { color: #fca5a5; }
+.hint-line { margin-top: 0.3rem; font-size: 0.78rem; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.hint-actions { display: flex; gap: 0.4rem; margin-top: 0.5rem; flex-wrap: wrap; }
+.hint-actions .btn { padding: 0.35rem 0.7rem; font-size: 0.8rem; }
