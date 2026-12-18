@@ -18,6 +18,7 @@
     "test:ratings": "node --test src/features/ratings/ratings.test.ts",
     "test:bot": "node --test src/features/play-bot/adaptive.test.ts",
     "test:puzzles": "node --test src/features/puzzles/puzzles.test.ts",
+    "test:premove": "node --test src/components/board/premove.test.ts",
     "build:puzzles": "node scripts/build-puzzles.mjs"
   },
   "dependencies": {

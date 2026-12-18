@@ -14,6 +14,8 @@ export interface Settings {
   showCoordinates: boolean
   /** Figuren gleiten statt springen. */
   animations: boolean
+  /** Züge schon während des gegnerischen Zugs vormerken (Bot- und Online-Partien). */
+  premoves: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -24,6 +26,7 @@ export const DEFAULT_SETTINGS: Settings = {
   volume: 0.7,
   showCoordinates: true,
   animations: true,
+  premoves: true,
 }
 
 interface SettingsState extends Settings {
