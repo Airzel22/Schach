@@ -29,3 +29,4 @@ public/engine/stockfish.*
 # Firebase
 .firebase/
 .env
+firestore-debug.log

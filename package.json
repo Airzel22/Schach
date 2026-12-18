@@ -11,7 +11,10 @@
     "postinstall": "node scripts/copy-engine.mjs",
     "predev": "node scripts/copy-engine.mjs",
     "prebuild": "node scripts/copy-engine.mjs",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "emulators": "npx -y firebase-tools emulators:start --only auth,firestore --project demo-schach",
+    "dev:emulators": "VITE_FIREBASE_EMULATORS=true vite",
+    "test:rules": "npx -y firebase-tools emulators:exec --only firestore --project demo-schach-rules \"node --test --test-reporter=spec tests/firestore.rules.test.mjs\""
   },
   "dependencies": {
     "chess.js": "^1.4.0",
@@ -24,6 +27,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
