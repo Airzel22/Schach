@@ -1,0 +1,31 @@
+import { lazy, Suspense } from 'react'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { Layout } from './app/Layout'
+import HomePage from './app/HomePage'
+import { AuthProvider } from './features/auth'
+
+// Jedes Feature wird als eigener Chunk geladen
+const PlayBotPage = lazy(() => import('./features/play-bot/PlayBotPage'))
+const OnlinePage = lazy(() => import('./features/multiplayer/OnlinePage'))
+const OpeningsPage = lazy(() => import('./features/openings/OpeningsPage'))
+const RatingsPage = lazy(() => import('./features/ratings/RatingsPage'))
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
+        <Suspense fallback={<div className="page muted">Lädt…</div>}>
+          <Routes>
+            <Route element={<Layout />}>
+              <Route index element={<HomePage />} />
+              <Route path="play/bot" element={<PlayBotPage />} />
+              <Route path="play/online/*" element={<OnlinePage />} />
+              <Route path="learn/openings/*" element={<OpeningsPage />} />
+              <Route path="profile" element={<RatingsPage />} />
+            </Route>
+          </Routes>
+        </Suspense>
+      </BrowserRouter>
+    </AuthProvider>
+  )
+}
