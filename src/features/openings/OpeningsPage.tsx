@@ -1,9 +1,15 @@
-import { ComingSoon } from '../../components/ui/ComingSoon'
+import { Route, Routes } from 'react-router-dom'
+import OpeningDetail from './OpeningDetail'
+import OpeningsList from './OpeningsList'
+import '../play-bot/play-bot.css'
+import './openings.css'
 
+/** Eröffnungstrainer: Übersicht unter /learn/openings, Detail unter /learn/openings/:id */
 export default function OpeningsPage() {
   return (
-    <ComingSoon title="Eröffnungstrainer" icon="📖">
-      Lerne Eröffnungen wie das Damengambit Schritt für Schritt und spiele danach verschiedene Varianten gegen den Bot durch.
-    </ComingSoon>
+    <Routes>
+      <Route index element={<OpeningsList />} />
+      <Route path=":id" element={<OpeningDetail />} />
+    </Routes>
   )
 }
