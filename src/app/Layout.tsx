@@ -7,6 +7,8 @@ const NAV = [
   { to: '/play/online', label: 'Online', icon: '🌐' },
   { to: '/learn/openings', label: 'Eröffnungen', icon: '📖' },
   { to: '/learn/notation', label: 'Notation', icon: '🔤' },
+  { to: '/train/puzzles', label: 'Taktik', icon: '🧩' },
+  { to: '/train/mates', label: 'Mattübungen', icon: '♛' },
   { to: '/analysis', label: 'Analyse', icon: '🔍' },
   { to: '/stats', label: 'Statistik', icon: '📊' },
   { to: '/profile', label: 'Profil', icon: '📈' },

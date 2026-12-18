@@ -1,0 +1,75 @@
+/* ---------- Übersicht ---------- */
+.pz-section { margin-top: 2rem; }
+.pz-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.pz-stat { padding: 1rem 1.2rem; display: flex; flex-direction: column; gap: 0.2rem; }
+.pz-big { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pz-spark { width: 100%; height: 40px; }
+.pz-modes { margin-top: 1rem; }
+
+.pz-levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem; }
+.pz-level {
+  padding: 1.2rem; text-align: left; display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-start;
+  transition: transform 0.15s, border-color 0.15s;
+}
+.pz-level:hover { transform: translateY(-3px); border-color: var(--accent); }
+
+.pz-sw { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; }
+.pz-sw-col { padding: 1rem 1.2rem; display: flex; flex-direction: column; gap: 0.7rem; }
+.pz-sw-col h3 { margin-top: 0; }
+.pz-theme-row { display: grid; grid-template-columns: 1fr auto auto; gap: 0.8rem; align-items: center; }
+.pz-rate { font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.pz-recent { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.pz-chip {
+  padding: 0.3rem 0.7rem; border-radius: 999px; font-weight: 700; font-size: 0.85rem; border: 1px solid var(--border);
+  background: var(--panel-2); font-variant-numeric: tabular-nums;
+}
+.pz-chip.ok { color: #4ade80; }
+.pz-chip.fail { color: #f87171; }
+.pz-chip:hover { border-color: var(--accent); }
+
+.pz-theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem; }
+.pz-theme-card { padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.25rem; transition: border-color 0.15s, transform 0.15s; }
+.pz-theme-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.pz-theme-stat { color: var(--accent); font-weight: 600; }
+
+/* ---------- Puzzle spielen ---------- */
+.pz-turn { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; padding: 0.2rem; }
+.pz-panel h2 { margin: 0.2rem 0 0; }
+.pz-status { border-radius: 8px; padding: 0.75rem 0.9rem; font-weight: 700; border: 1px solid var(--border); }
+.pz-info { background: rgba(96, 165, 250, 0.12); border-color: rgba(96, 165, 250, 0.35); }
+.pz-good { background: rgba(74, 222, 128, 0.12); border-color: rgba(74, 222, 128, 0.4); color: #86efac; }
+.pz-bad { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+.pz-warn { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; }
+.pz-rating-line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; font-variant-numeric: tabular-nums; }
+.pz-plus { color: #4ade80; font-weight: 800; }
+.pz-minus { color: #f87171; font-weight: 800; }
+.pz-themes { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.pz-engine { display: flex; align-items: center; gap: 0.5rem; }
+.pz-source { margin: 0; }
+.pz-source a { text-decoration: underline; }
+.pz-series-head { display: flex; flex-direction: column; gap: 0.4rem; width: 100%; }
+
+/* ---------- Grundmatts ---------- */
+.pz-basic-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+.pz-stars { color: #4b5160; letter-spacing: 2px; font-size: 1.1rem; }
+.pz-stars .on { color: var(--accent); }
+.pz-idea { margin: 0; }
+.pz-steps { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.25rem; }
+.pz-counter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; text-align: center; }
+.pz-counter div { background: var(--bg-2); border-radius: 8px; padding: 0.5rem; display: flex; flex-direction: column; }
+.pz-counter strong { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 900px) {
+  .pz-theme-row { grid-template-columns: 1fr auto; }
+  .pz-theme-row .btn { grid-column: 1 / -1; }
+}
+
+/* Helles Theme: kräftigere Textfarben für Statusmeldungen, leere Sterne heller */
+[data-theme='light'] .pz-good { color: #15803d; }
+[data-theme='light'] .pz-bad { color: #b91c1c; }
+[data-theme='light'] .pz-warn { color: #a16207; }
+[data-theme='light'] .pz-chip.ok, [data-theme='light'] .pz-plus { color: #15803d; }
+[data-theme='light'] .pz-chip.fail, [data-theme='light'] .pz-minus { color: #b91c1c; }
+[data-theme='light'] .pz-stars { color: #d6d1c6; }
+[data-theme='light'] .pz-stars .on { color: var(--accent); }
