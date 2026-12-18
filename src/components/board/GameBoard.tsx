@@ -2,6 +2,7 @@ import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { Chessboard, type Arrow, type PieceDropHandlerArgs, type SquareHandlerArgs } from 'react-chessboard'
 import type { Chess, Move } from 'chess.js'
 import type { MoveInput } from '../../game/useChessGame'
+import { playSound, useBoardSettings, useMoveSound } from '../../features/settings'
 import { PromotionPicker, type PromotionPiece } from './PromotionPicker'
 import './board.css'
 
@@ -38,6 +39,9 @@ export function GameBoard({
   const fen = game.fen()
   const turn = game.turn()
   const canMoveNow = playerColor === 'both' || playerColor === turn
+  // Figurenset, Koordinaten, Animationen und Zug-Sounds aus den Einstellungen
+  const appearance = useBoardSettings()
+  useMoveSound(game, lastMove)
 
   const targets = useMemo(() => {
     if (!selected) return []
@@ -59,9 +63,12 @@ export function GameBoard({
       // Nur bei legalem Zug nachfragen; die Figur springt bis zur Auswahl zurück
       const legal = game.moves({ square: from as never, verbose: true }).some((m) => m.to === to && m.promotion)
       if (legal) setPromotion({ from, to, fen })
+      else playSound('illegal')
       return false
     }
-    return onMove({ from, to })
+    const ok = onMove({ from, to })
+    if (!ok && from !== to) playSound('illegal')
+    return ok
   }
 
   const choosePromotion = (piece: PromotionPiece) => {
@@ -123,6 +130,7 @@ export function GameBoard({
       )}
       <Chessboard
         options={{
+          ...appearance,
           position: fen,
           boardOrientation: orientation,
           onPieceDrop,
