@@ -1,6 +1,6 @@
 // Tests für firestore.rules. Ausführen: npm run test:rules (startet den Firestore-Emulator).
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing'
-import { doc, getDoc, serverTimestamp, setDoc, Timestamp, updateDoc, deleteDoc, writeBatch } from 'firebase/firestore'
+import { addDoc, collection, getDocs, doc, getDoc, serverTimestamp, setDoc, Timestamp, updateDoc, deleteDoc, writeBatch } from 'firebase/firestore'
 import { readFileSync } from 'node:fs'
 import { after, before, beforeEach, describe, test } from 'node:test'
 
@@ -227,5 +227,34 @@ describe('Freunde', () => {
     await setDoc(doc(as('alice'), 'friendships/alice_bob'), req('alice', 'bob'))
     await assertFails(deleteDoc(doc(as('carol'), 'friendships/alice_bob')))
     await assertSucceeds(deleteDoc(doc(as('bob'), 'friendships/alice_bob')))
+  })
+})
+
+describe('Chat', () => {
+  const msg = (uid, text = 'Viel Glück!') => ({ uid, name: uid, text, createdAt: serverTimestamp() })
+  const chat = (uid) => collection(as(uid), 'games/g1/chat')
+  test('Spieler schreiben und lesen', async () => {
+    await seedActive()
+    await assertSucceeds(addDoc(chat('alice'), msg('alice')))
+    await assertSucceeds(addDoc(chat('bob'), msg('bob', 'Danke, dir auch')))
+    await assertSucceeds(getDocs(chat('bob')))
+  })
+  test('Zuschauer weder lesen noch schreiben', async () => {
+    await seedActive()
+    await assertFails(addDoc(chat('carol'), msg('carol')))
+    await assertFails(getDocs(chat('carol')))
+  })
+  test('nicht im Namen des Gegners, nicht leer, nicht zu lang', async () => {
+    await seedActive()
+    await assertFails(addDoc(chat('alice'), msg('bob')))
+    await assertFails(addDoc(chat('alice'), msg('alice', '')))
+    await assertFails(addDoc(chat('alice'), msg('alice', 'x'.repeat(301))))
+    await assertFails(addDoc(chat('alice'), { ...msg('alice'), extra: 1 }))
+  })
+  test('Nachrichten nicht änderbar', async () => {
+    await seedActive()
+    const ref = await addDoc(chat('alice'), msg('alice'))
+    await assertFails(updateDoc(doc(as('alice'), ref.path), { text: 'anders' }))
+    await assertFails(deleteDoc(doc(as('alice'), ref.path)))
   })
 })
