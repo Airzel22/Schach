@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { Layout } from './app/Layout'
 import HomePage from './app/HomePage'
 import { AuthProvider } from './features/auth'
+import { registerOnlineRecorder } from './features/analysis/recorder'
 import { AppearanceSync } from './features/settings'
 
 // Jedes Feature wird als eigener Chunk geladen
@@ -14,6 +15,12 @@ const SettingsPage = lazy(() => import('./features/settings/SettingsPage'))
 const NotationPage = lazy(() => import('./features/notation/NotationPage'))
 const PuzzlesPage = lazy(() => import('./features/puzzles/PuzzlesPage'))
 const MatesPage = lazy(() => import('./features/puzzles/MatesPage'))
+
+const AnalysisPage = lazy(() => import('./features/analysis/AnalysisPage'))
+const StatsPage = lazy(() => import('./features/stats/StatsPage'))
+
+// Beendete Online-Partien automatisch für Analyse und Statistik speichern
+registerOnlineRecorder()
 
 export default function App() {
   return (
@@ -29,6 +36,8 @@ export default function App() {
               <Route path="learn/openings/*" element={<OpeningsPage />} />
               <Route path="learn/notation/*" element={<NotationPage />} />
               <Route path="profile/*" element={<RatingsPage />} />
+              <Route path="analysis/*" element={<AnalysisPage />} />
+              <Route path="stats" element={<StatsPage />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="train/puzzles/*" element={<PuzzlesPage />} />
               <Route path="train/mates/*" element={<MatesPage />} />

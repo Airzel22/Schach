@@ -8,6 +8,7 @@ import { getEngine } from '../../engine/stockfish'
 import { strengthForElo } from '../../engine/strength'
 import { materialInfo } from '../../game/material'
 import { uciToMove, useChessGame } from '../../game/useChessGame'
+import { AnalyseLink, useRecordBotGame } from '../analysis'
 import { AssistantPanel, useAssistant } from '../assistant'
 import { useAuth } from '../auth'
 import { liveBotElo, recordAdaptiveGame, type AdaptiveState } from './adaptive'
@@ -45,6 +46,18 @@ export default function PlayBotPage() {
   // Stärke, mit der der Bot gerade spielt (adaptiv: abhängig von Wertung und Spielverlauf)
   const botElo = settings ? (adaptive ? liveBotElo(settings.level.elo, playerAdvantage) : settings.level.elo) : 0
   const gameOver = result.over || resigned
+  // Beendete Partie für Analyse & Statistik speichern
+  const analysisId = useRecordBotGame({
+    gameKey: settings,
+    over: gameOver,
+    winner: resigned ? (playerColor === 'w' ? 'b' : 'w') : result.over ? result.winner : undefined,
+    reason: resigned ? 'Aufgegeben' : result.over ? result.reason : undefined,
+    startFen: chess.startFen,
+    moves,
+    playerColor,
+    botName: `Bot · ${settings?.level.name ?? ''}`,
+    playerName: user?.displayName ?? 'Du',
+  })
 
   // Engine schon beim Öffnen der Seite laden
   useEffect(() => {
@@ -183,6 +196,7 @@ export default function PlayBotPage() {
         {resultText && (
           <div className="result-banner">
             {resultText}
+            <AnalyseLink id={analysisId} />
             {adaptiveUpdate && (
               <div className="adaptive-result">
                 Dein Niveau: {adaptiveUpdate.before} → <strong>{adaptiveUpdate.after.rating}</strong>{' '}
