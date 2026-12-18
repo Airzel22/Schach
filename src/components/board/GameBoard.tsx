@@ -2,6 +2,7 @@ import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { Chessboard, type Arrow, type PieceDropHandlerArgs, type SquareHandlerArgs } from 'react-chessboard'
 import type { Chess, Move } from 'chess.js'
 import type { MoveInput } from '../../game/useChessGame'
+import { playSound, useBoardSettings, useMoveSound } from '../../features/settings'
 import './board.css'
 
 export interface GameBoardProps {
@@ -36,6 +37,9 @@ export function GameBoard({
   const fen = game.fen()
   const turn = game.turn()
   const canMoveNow = playerColor === 'both' || playerColor === turn
+  // Figurenset, Koordinaten, Animationen und Zug-Sounds aus den Einstellungen
+  const appearance = useBoardSettings()
+  useMoveSound(game, lastMove)
 
   const targets = useMemo(() => {
     if (!selected) return []
@@ -53,6 +57,7 @@ export function GameBoard({
     const piece = game.get(from as never)
     const isPromotion = piece?.type === 'p' && (to[1] === '8' || to[1] === '1')
     const ok = onMove({ from, to, promotion: isPromotion ? 'q' : undefined })
+    if (!ok && from !== to) playSound('illegal')
     setSelected(null)
     return ok
   }
@@ -101,6 +106,7 @@ export function GameBoard({
     <div className="board-frame">
       <Chessboard
         options={{
+          ...appearance,
           position: fen,
           boardOrientation: orientation,
           onPieceDrop,

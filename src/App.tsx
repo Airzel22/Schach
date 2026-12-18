@@ -3,16 +3,19 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { Layout } from './app/Layout'
 import HomePage from './app/HomePage'
 import { AuthProvider } from './features/auth'
+import { AppearanceSync } from './features/settings'
 
 // Jedes Feature wird als eigener Chunk geladen
 const PlayBotPage = lazy(() => import('./features/play-bot/PlayBotPage'))
 const OnlinePage = lazy(() => import('./features/multiplayer/OnlinePage'))
 const OpeningsPage = lazy(() => import('./features/openings/OpeningsPage'))
 const RatingsPage = lazy(() => import('./features/ratings/RatingsPage'))
+const SettingsPage = lazy(() => import('./features/settings/SettingsPage'))
 
 export default function App() {
   return (
     <AuthProvider>
+      <AppearanceSync />
       <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Suspense fallback={<div className="page muted">Lädt…</div>}>
           <Routes>
@@ -22,6 +25,7 @@ export default function App() {
               <Route path="play/online/*" element={<OnlinePage />} />
               <Route path="learn/openings/*" element={<OpeningsPage />} />
               <Route path="profile/*" element={<RatingsPage />} />
+              <Route path="settings" element={<SettingsPage />} />
             </Route>
           </Routes>
         </Suspense>

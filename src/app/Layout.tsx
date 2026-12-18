@@ -27,6 +27,10 @@ export function Layout() {
           ))}
         </div>
         <div className="sidebar-footer">
+          <NavLink to="/settings" className="nav-item">
+            <span className="nav-icon">⚙️</span>
+            <span className="nav-label">Einstellungen</span>
+          </NavLink>
           {!enabled ? (
             <span className="muted small nav-label">Login folgt (Firebase)</span>
           ) : user ? (
