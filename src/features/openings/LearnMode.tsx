@@ -12,13 +12,14 @@ interface Props {
   lineId: string
   onLineChange: (id: string) => void
   mastered: Set<string>
+  due: Set<string>
   onPractice: (lineId: string) => void
 }
 
 const NEXT_ARROW = 'rgba(232, 163, 61, 0.85)'
 
 /** Lernmodus: eine Variante Zug für Zug durchgehen, mit Erklärung und Pfeil auf den nächsten Zug. */
-export default function LearnMode({ opening, lineId, onLineChange, mastered, onPractice }: Props) {
+export default function LearnMode({ opening, lineId, onLineChange, mastered, due, onPractice }: Props) {
   const line = lineById(opening, lineId) ?? opening.lines[0]
   const [ply, setPly] = useState(0)
   const [wrong, setWrong] = useState<string | null>(null)
@@ -101,7 +102,7 @@ export default function LearnMode({ opening, lineId, onLineChange, mastered, onP
           <div className="op-lines">
             {opening.lines.map((l) => (
               <button key={l.id} className={`chip ${l.id === line.id ? 'active' : ''}`} onClick={() => selectLine(l.id)}>
-                {mastered.has(l.id) && <span className="check">✓</span>}
+                {due.has(l.id) ? <span className="due">⏰</span> : mastered.has(l.id) && <span className="check">✓</span>}
                 {l.name}
               </button>
             ))}
