@@ -1,0 +1,53 @@
+/*
+ * Helles Theme. Wird global geladen (über AppearanceSync) und greift, wenn <html data-theme="light"> gesetzt ist.
+ * Überschreibt die Farbvariablen aus styles/index.css plus die wenigen fest codierten Dunkel-Farben der Features.
+ */
+:root[data-theme='light'] {
+  --bg: #f4f2ee;
+  --bg-2: #ebe8e2;
+  --panel: #ffffff;
+  --panel-2: #f1eee8;
+  --border: #ddd8cf;
+  --text: #1f2329;
+  --muted: #646b76;
+  --accent: #d48d22;
+  --accent-hover: #e39c31;
+  --accent-text: #ffffff;
+  color-scheme: light;
+}
+
+[data-theme='light'] .btn-secondary { box-shadow: 0 4px 0 #d3cec4; }
+[data-theme='light'] .btn-primary { box-shadow: 0 4px 0 #a96d14; }
+[data-theme='light'] .btn-secondary:hover:not(:disabled),
+[data-theme='light'] .chip:hover,
+[data-theme='light'] .tc:hover:not(:disabled),
+[data-theme='light'] .level:hover,
+[data-theme='light'] .color-btn:hover { background: #e6e1d8; }
+[data-theme='light'] .chip.active,
+[data-theme='light'] .tc.selected,
+[data-theme='light'] .level.selected,
+[data-theme='light'] .color-btn.selected { background: #fbefd9; }
+[data-theme='light'] .home-card.primary,
+[data-theme='light'] .challenge-card { background: linear-gradient(135deg, #fbe9c8, var(--panel) 70%); border-color: #ecc98b; }
+[data-theme='light'] .avatar-b { background: #3b3f4a; color: #fff; }
+[data-theme='light'] .captured-w span { color: #b9b4a8; }
+[data-theme='light'] .captured-b span { color: #3b3f4a; }
+[data-theme='light'] .ml-row:nth-child(even),
+[data-theme='light'] .friend-row:hover { background: rgba(0, 0, 0, 0.03); }
+[data-theme='light'] .as-eval-fill { background: #ffffff; }
+[data-theme='light'] .as-eval-bar { background: #2a2d33; }
+[data-theme='light'] .clock.running { background: #1f2329; color: #fff; }
+
+/* Pastell-Textfarben sind auf hellem Grund schlecht lesbar */
+[data-theme='light'] .warn,
+[data-theme='light'] .fb-bad,
+[data-theme='light'] .form-error,
+[data-theme='light'] .game-status.loss,
+[data-theme='light'] .rating-delta .down,
+[data-theme='light'] .hint-danger .hint-title { color: #c0392b; }
+[data-theme='light'] .fb-good,
+[data-theme='light'] .game-status.win,
+[data-theme='light'] .rating-delta .up,
+[data-theme='light'] .chip .check { color: #1f8a46; }
+
+[data-theme='light'] .board-frame { box-shadow: 0 14px 36px rgba(60, 50, 30, 0.22); }

@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { defaultPieces } from 'react-chessboard'
+import { piecesFor, useSettings } from '../../features/settings'
 
 export type PromotionPiece = 'q' | 'r' | 'b' | 'n'
 
@@ -24,6 +24,8 @@ interface Props {
  * dann Springer, Turm, Läufer Richtung Brettmitte). Klick daneben oder Esc bricht ab.
  */
 export function PromotionPicker({ square, color, orientation, onSelect, onCancel }: Props) {
+  // Gewähltes Figurenset aus den Einstellungen
+  const pieces = piecesFor(useSettings((s) => s.pieceSet))
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onCancel()
@@ -46,7 +48,7 @@ export function PromotionPicker({ square, color, orientation, onSelect, onCancel
         onClick={(e) => e.stopPropagation()}
       >
         {PIECES.map(({ type, label }) => {
-          const Piece = defaultPieces[`${color}${type.toUpperCase()}`]
+          const Piece = pieces[`${color}${type.toUpperCase()}`]
           return (
             <button key={type} className="promo-piece" title={`${label} (${type.toUpperCase()})`} onClick={() => onSelect(type)}>
               <Piece />
