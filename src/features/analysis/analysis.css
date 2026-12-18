@@ -116,3 +116,10 @@
   .game-row-main { grid-template-columns: 1fr; gap: 0.3rem; }
   .game-acc { align-items: flex-start; flex-direction: row; gap: 0.4rem; }
 }
+
+/* Helles Theme (Einstellungen) */
+[data-theme='light'] .coach-text { color: var(--text); }
+[data-theme='light'] .seg button.on { background: #fbefd9; }
+[data-theme='light'] .outcome.win { color: #3f7d1c; }
+[data-theme='light'] .outcome.loss { color: #b8321f; }
+[data-theme='light'] .eval-bar { background: #2a2d33; }
