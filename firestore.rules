@@ -220,6 +220,21 @@ service cloud.firestore {
       allow update: if signedIn() && (join() || move() || endGame() || offers());
       // Offene Partie zurückziehen (Ersteller) oder Einladung ablehnen (Eingeladener)
       allow delete: if signedIn() && o().status == 'waiting' && (o().createdBy == me() || o().invited == me());
+
+      // Chat zwischen den beiden Spielern. Nachrichten sind unveränderlich, Zuschauer lesen nicht mit.
+      match /chat/{msgId} {
+        function game() { return get(/databases/$(database)/documents/games/$(gameId)).data; }
+        function inGame() { return signedIn() && (me() == game().white || me() == game().black); }
+        allow read: if inGame();
+        allow create: if inGame()
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'createdAt'])
+          && request.resource.data.uid == me()
+          && request.resource.data.name is string && request.resource.data.name.size() <= 40
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 300
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
     }
 
     // ------------------------------------------------------------ Partiesuche

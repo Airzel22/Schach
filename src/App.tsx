@@ -9,6 +9,7 @@ const PlayBotPage = lazy(() => import('./features/play-bot/PlayBotPage'))
 const OnlinePage = lazy(() => import('./features/multiplayer/OnlinePage'))
 const OpeningsPage = lazy(() => import('./features/openings/OpeningsPage'))
 const RatingsPage = lazy(() => import('./features/ratings/RatingsPage'))
+const NotationPage = lazy(() => import('./features/notation/NotationPage'))
 const PuzzlesPage = lazy(() => import('./features/puzzles/PuzzlesPage'))
 const MatesPage = lazy(() => import('./features/puzzles/MatesPage'))
 
@@ -23,6 +24,7 @@ export default function App() {
               <Route path="play/bot" element={<PlayBotPage />} />
               <Route path="play/online/*" element={<OnlinePage />} />
               <Route path="learn/openings/*" element={<OpeningsPage />} />
+              <Route path="learn/notation/*" element={<NotationPage />} />
               <Route path="profile/*" element={<RatingsPage />} />
               <Route path="train/puzzles/*" element={<PuzzlesPage />} />
               <Route path="train/mates/*" element={<MatesPage />} />
