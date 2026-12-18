@@ -64,3 +64,12 @@
   .pz-theme-row { grid-template-columns: 1fr auto; }
   .pz-theme-row .btn { grid-column: 1 / -1; }
 }
+
+/* Helles Theme: kräftigere Textfarben für Statusmeldungen, leere Sterne heller */
+[data-theme='light'] .pz-good { color: #15803d; }
+[data-theme='light'] .pz-bad { color: #b91c1c; }
+[data-theme='light'] .pz-warn { color: #a16207; }
+[data-theme='light'] .pz-chip.ok, [data-theme='light'] .pz-plus { color: #15803d; }
+[data-theme='light'] .pz-chip.fail, [data-theme='light'] .pz-minus { color: #b91c1c; }
+[data-theme='light'] .pz-stars { color: #d6d1c6; }
+[data-theme='light'] .pz-stars .on { color: var(--accent); }
