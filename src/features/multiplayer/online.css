@@ -101,6 +101,9 @@
 .turn-banner { font-weight: 700; padding: 0.55rem 0.75rem; background: var(--bg-2); border-radius: 8px; }
 .info-banner.offer { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 .info-banner.offer span { flex: 1; font-weight: 600; }
+.rating-delta { font-size: 0.9rem; font-weight: 600; margin-top: 0.35rem; color: var(--muted); }
+.rating-delta .up { color: #86efac; }
+.rating-delta .down { color: #fca5a5; }
 .inline-link { background: none; border: 0; padding: 0; color: var(--info); font-weight: 700; }
 
 @media (max-width: 1000px) {

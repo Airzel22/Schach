@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth, type UserProfile } from '../auth'
-import { DEFAULT_RATING } from '../ratings/elo'
+import { categoryFor, GLICKO_DEFAULT, type Ratings } from '../ratings'
 import * as api from './api'
-import { tcCategory, tcKey } from './timeControls'
+import { tcKey } from './timeControls'
 import type { Friendship, OnlineGame, QueueEntry, TimeControl } from './types'
 import { syncServerTime } from './serverTime'
 
@@ -17,22 +17,19 @@ export function useMe(): api.Me | null {
 
 /** Serverzeit einmal pro Sitzung abgleichen, sobald jemand angemeldet ist. */
 export function useServerTimeSync() {
-  const { user } = useAuth()
+  const { user, profile } = useAuth()
+  const ready = !!user && !!profile
   useEffect(() => {
-    if (user) syncServerTime(user.uid)
-  }, [user])
+    if (ready) syncServerTime(user!.uid)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready])
 }
 
-/**
- * Rating für die Partiesuche. Liest `profile.ratings[Kategorie]` (Zahl oder { rating }),
- * sobald das Ratings-Modul es schreibt; sonst Startwert.
- */
+/** Rating für die Partiesuche: Glicko-Wert der passenden Kategorie aus dem Profil. */
 export function ratingFor(profile: UserProfile | null, tc: TimeControl): number {
-  const ratings = profile?.ratings as Record<string, unknown> | undefined
-  const r = ratings?.[tcCategory(tc).toLowerCase()] ?? ratings?.[tcCategory(tc)]
-  if (typeof r === 'number') return r
-  if (r && typeof r === 'object' && typeof (r as { rating?: unknown }).rating === 'number') return (r as { rating: number }).rating
-  return DEFAULT_RATING
+  const ratings = profile?.ratings as Partial<Ratings> | undefined
+  const r = ratings?.[categoryFor(tc)]?.rating
+  return Math.round(typeof r === 'number' ? r : GLICKO_DEFAULT.rating)
 }
 
 export function useFriendships() {

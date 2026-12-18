@@ -3,7 +3,7 @@ import type { TimeControl } from './types'
 export interface TimeControlPreset extends TimeControl {
   key: string
   label: string
-  category: 'Bullet' | 'Blitz' | 'Schnell' | 'Klassisch' | 'Ohne Uhr'
+  category: 'Bullet' | 'Blitz' | 'Schnell' | 'Ohne Uhr'
 }
 
 export const TIME_CONTROLS: TimeControlPreset[] = [
@@ -14,7 +14,7 @@ export const TIME_CONTROLS: TimeControlPreset[] = [
   { key: '5+0', label: '5 min', initial: 300, increment: 0, category: 'Blitz' },
   { key: '10+0', label: '10 min', initial: 600, increment: 0, category: 'Schnell' },
   { key: '15+10', label: '15 | 10', initial: 900, increment: 10, category: 'Schnell' },
-  { key: '30+0', label: '30 min', initial: 1800, increment: 0, category: 'Klassisch' },
+  { key: '30+0', label: '30 min', initial: 1800, increment: 0, category: 'Schnell' },
 ]
 
 export const UNLIMITED: TimeControlPreset = { key: '0+0', label: 'Ohne Uhr', initial: 0, increment: 0, category: 'Ohne Uhr' }
@@ -25,16 +25,6 @@ export function tcLabel(tc: TimeControl): string {
   if (tc.initial === 0) return 'Ohne Uhr'
   const preset = TIME_CONTROLS.find((p) => p.initial === tc.initial && p.increment === tc.increment)
   return preset ? `${preset.label} · ${preset.category}` : `${tc.initial / 60} | ${tc.increment}`
-}
-
-/** Kategorie für Ratings (Bullet/Blitz/Schnell/Klassisch), nach chess.com-Grenzen. */
-export function tcCategory(tc: TimeControl): TimeControlPreset['category'] {
-  if (tc.initial === 0) return 'Ohne Uhr'
-  const est = tc.initial + 40 * tc.increment
-  if (est < 180) return 'Bullet'
-  if (est < 600) return 'Blitz'
-  if (est < 1800) return 'Schnell'
-  return 'Klassisch'
 }
 
 export function formatClock(ms: number): string {

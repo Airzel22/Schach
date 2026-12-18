@@ -1,4 +1,4 @@
-import { doc, getDocFromServer, serverTimestamp, setDoc } from 'firebase/firestore'
+import { doc, getDocFromServer, serverTimestamp, updateDoc } from 'firebase/firestore'
 import { db } from '../../lib/firebase'
 
 /**
@@ -15,7 +15,8 @@ export function syncServerTime(uid: string): Promise<number> {
   synced = (async () => {
     const ref = doc(db(), 'users', uid)
     const t0 = Date.now()
-    await setDoc(ref, { lastSeen: serverTimestamp() }, { merge: true })
+    // updateDoc statt setDoc: legt nie ein Profil ohne Ratings-Startwerte an
+    await updateDoc(ref, { lastSeen: serverTimestamp() })
     const snap = await getDocFromServer(ref)
     const t1 = Date.now()
     const server = snap.data()?.lastSeen?.toMillis?.()

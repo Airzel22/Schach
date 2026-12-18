@@ -46,6 +46,13 @@ describe('Partien anlegen und beitreten', () => {
   test('eigene offene Partie anlegen', async () => {
     await assertSucceeds(setDoc(doc(as('alice'), 'games/g1'), newGame()))
   })
+  test('gewertet nur mit Uhr und nicht als Gast', async () => {
+    await assertFails(setDoc(doc(as('alice'), 'games/g1'), newGame({ rated: true, timeControl: { initial: 0, increment: 0 }, clocks: { w: 0, b: 0 } })))
+    const guest = env.authenticatedContext('alice', { firebase: { sign_in_provider: 'anonymous' } }).firestore()
+    await assertFails(setDoc(doc(guest, 'games/g1'), newGame({ rated: true })))
+    await assertSucceeds(setDoc(doc(guest, 'games/g1'), newGame({ rated: false })))
+    await assertSucceeds(setDoc(doc(as('alice'), 'games/g2'), newGame({ rated: true })))
+  })
   test('nicht im Namen anderer anlegen', async () => {
     await assertFails(setDoc(doc(as('mallory'), 'games/g1'), newGame()))
   })

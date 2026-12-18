@@ -1,5 +1,5 @@
 import { initializeApp, type FirebaseApp } from 'firebase/app'
-import { connectAuthEmulator, getAuth, type Auth } from 'firebase/auth'
+import { connectAuthEmulator, createUserWithEmailAndPassword, getAuth, updateProfile, type Auth } from 'firebase/auth'
 import { connectFirestoreEmulator, getFirestore, type Firestore } from 'firebase/firestore'
 
 /**
@@ -36,7 +36,18 @@ function getApp(): FirebaseApp {
 export const firebaseAuth = (): Auth => {
   if (!auth) {
     auth = getAuth(getApp())
-    if (useEmulators) connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
+    if (useEmulators) {
+      connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
+      // Nur im Emulator: Test-Login ohne Google-Popup (für automatische Tests mit mehreren Browsern)
+      const a = auth
+      Object.assign(window, {
+        __testSignIn: async (email: string, name: string) => {
+          const cred = await createUserWithEmailAndPassword(a, email, 'test1234')
+          await updateProfile(cred.user, { displayName: name })
+          await a.currentUser?.reload()
+        },
+      })
+    }
   }
   return auth
 }

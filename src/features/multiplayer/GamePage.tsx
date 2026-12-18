@@ -7,6 +7,7 @@ import { PlayerBar } from '../../components/board/PlayerBar'
 import { Button } from '../../components/ui/Button'
 import { materialInfo } from '../../game/material'
 import { useAuth } from '../auth'
+import { CATEGORIES, recordGameResult, type RecordResult } from '../ratings'
 import * as api from './api'
 import { emitOnlineGameFinished } from './events'
 import { useMe, useTicker } from './hooks'
@@ -234,6 +235,17 @@ function OnlineBoard({ game: g }: { game: OnlineGame }) {
     }
   }, [g, myColor, user])
 
+  // Rating eintragen (idempotent, auch wenn die Partie endete, während man weg war)
+  const [rating, setRating] = useState<RecordResult | null>(null)
+  const finishedRated = g.status === 'finished' && g.rated && !!myColor && !!user && !user.isAnonymous
+  useEffect(() => {
+    if (!finishedRated) return
+    recordGameResult(g.id, user!.uid)
+      .then(setRating)
+      .catch((e) => console.warn('Rating konnte nicht eingetragen werden', e))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finishedRated, g.id])
+
   // Revanche angenommen (während die Seite offen ist) → zur neuen Partie
   const initialRematch = useRef(g.rematchGameId)
   useEffect(() => {
@@ -330,7 +342,20 @@ function OnlineBoard({ game: g }: { game: OnlineGame }) {
           </span>
         </div>
 
-        {resultText && <div className="result-banner">{resultText}</div>}
+        {resultText && (
+          <div className="result-banner">
+            {resultText}
+            {rating && (
+              <div className="rating-delta">
+                {CATEGORIES.find((c) => c.id === rating.category)?.label}: {rating.after}{' '}
+                <span className={rating.delta >= 0 ? 'up' : 'down'}>
+                  ({rating.delta >= 0 ? '+' : ''}
+                  {rating.delta})
+                </span>
+              </div>
+            )}
+          </div>
+        )}
         {live && myColor && (
           <div className="turn-banner">
             {turn === myColor ? 'Du bist am Zug' : `${g.names[turn] ?? 'Gegner'} ist am Zug`}

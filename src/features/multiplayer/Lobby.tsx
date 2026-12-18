@@ -36,7 +36,7 @@ export function Lobby() {
     setBusy(true)
     setError(null)
     try {
-      const id = await api.createGame(me, { timeControl: gameTc, color, rated: gameRated && !isGuest, invite: friend?.uid ?? null })
+      const id = await api.createGame(me, { timeControl: gameTc, color, rated: gameRated && !isGuest && gameTc.initial > 0, invite: friend?.uid ?? null })
       navigate(`game/${id}`)
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
@@ -146,7 +146,7 @@ export function Lobby() {
                 ))}
               </div>
             </div>
-            <RatedToggle value={gameRated && !isGuest} onChange={setGameRated} disabled={isGuest} />
+            <RatedToggle value={gameRated && !isGuest && gameTc.initial > 0} onChange={setGameRated} disabled={isGuest || gameTc.initial === 0} />
             <Button variant="primary" className="btn-lg" disabled={busy} onClick={createGame}>
               {friend ? 'Herausforderung senden' : 'Einladungslink erstellen'}
             </Button>

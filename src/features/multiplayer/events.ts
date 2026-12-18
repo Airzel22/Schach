@@ -1,7 +1,8 @@
 import type { GameMode, GameResultCode, Side, TimeControl } from './types'
 
 /**
- * Hook für andere Module (v. a. Ratings): wird aufgerufen, sobald eine Online-Partie endet.
+ * Hook für andere Module: wird aufgerufen, sobald eine Online-Partie endet.
+ * (Ratings trägt die Spielseite selbst über recordGameResult ein.)
  *
  * Feuert im Browser jedes Spielers genau einmal pro Partie (dedupliziert über die gameId),
  * sobald der Client sieht, dass die Partie von 'active' nach 'finished' wechselt.

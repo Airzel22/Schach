@@ -1,10 +1,11 @@
 import type { User } from 'firebase/auth'
-import { doc, getDoc, onSnapshot, serverTimestamp, setDoc, updateDoc, type Timestamp } from 'firebase/firestore'
+import { doc, getDocFromServer, onSnapshot, serverTimestamp, setDoc, updateDoc, type Timestamp } from 'firebase/firestore'
 import { db } from '../../lib/firebase'
+import { defaultRatings } from '../ratings/ratingService'
 
 /**
  * Öffentliches Profil: users/{uid}.
- * Felder für Ratings (z. B. `ratings`) gehören dem Ratings-Modul und werden hier nicht angefasst.
+ * `ratings` und `lastRatedGame` gehören dem Ratings-Modul (features/ratings) und werden hier nur beim Anlegen gesetzt.
  */
 export interface UserProfile {
   uid: string
@@ -25,7 +26,8 @@ export function nameOf(user: Pick<User, 'displayName' | 'uid'>): string {
 /** Legt das Profil an bzw. hält Name/Foto aktuell (merge, überschreibt keine fremden Felder). */
 export async function ensureProfile(user: User, nameOverride?: string): Promise<void> {
   const ref = doc(db(), 'users', user.uid)
-  const snap = await getDoc(ref)
+  // Vom Server lesen: ein lokaler Cache-Eintrag darf nicht als "Profil existiert" gelten
+  const snap = await getDocFromServer(ref)
   const displayName = nameOverride ?? (snap.data()?.displayName as string | undefined) ?? nameOf(user)
   await setDoc(
     ref,
@@ -36,7 +38,8 @@ export async function ensureProfile(user: User, nameOverride?: string): Promise<
       photoURL: user.photoURL ?? null,
       isGuest: user.isAnonymous,
       lastSeen: serverTimestamp(),
-      ...(snap.exists() ? {} : { createdAt: serverTimestamp() }),
+      // Neues Profil: Startwerte fürs Rating (verlangen die Firestore-Regeln)
+      ...(snap.exists() ? {} : { createdAt: serverTimestamp(), ratings: defaultRatings() }),
     },
     { merge: true },
   )

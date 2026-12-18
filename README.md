@@ -28,9 +28,9 @@ src/
     play-bot/         Spiel gegen den Bot ✅
     assistant/        Hilfsmodus (Pins, Drohungen, Zugwarnungen) – Erweiterungspunkt vorhanden
     openings/         Eröffnungstrainer – Datenmodell vorhanden
-    multiplayer/      Online-Partien, Freunde, Matchmaking – Firestore-Modell vorhanden
+    multiplayer/      Online-Partien ✅ Einladungslink, Freundesliste, Partiesuche, Bedenkzeit, Remis/Aufgabe/Revanche
     ratings/          Elo-Funktionen, Profilseite
-    auth/             Google-Login über Firebase
+    auth/             Google-Login und Gast-Login über Firebase, Profil (users/{uid})
 ```
 
 Jedes Feature ist ein eigener Ordner und kann unabhängig weiterentwickelt werden.
@@ -40,7 +40,8 @@ Gemeinsame Bausteine: `useChessGame`, `GameBoard`, `getEngine()`.
 
 1. In der [Firebase Console](https://console.firebase.google.com) ein Projekt anlegen.
 2. Web-App hinzufügen, die Konfiguration in `.env` eintragen (Vorlage: `.env.example`).
-3. Authentication → Google aktivieren. Firestore-Datenbank anlegen.
+3. Authentication → Anbieter **Google** und **Anonym** (für Gäste) aktivieren. Firestore-Datenbank anlegen.
+   Unter Authentication → Einstellungen → Autorisierte Domains die eigene Domain eintragen.
 4. Deploy:
    ```bash
    npm i -g firebase-tools
@@ -48,6 +49,22 @@ Gemeinsame Bausteine: `useChessGame`, `GameBoard`, `getEngine()`.
    firebase use --add          # Projekt auswählen
    npm run build && firebase deploy
    ```
+
+## Online-Modus lokal testen (Firebase Emulator)
+
+Braucht Java 25 oder neuer (für die Firebase-Emulatoren).
+
+```bash
+npm run emulators       # Auth + Firestore lokal (Terminal 1)
+npm run dev:emulators   # App gegen die Emulatoren (Terminal 2)
+npm run test:rules      # Tests der Firestore-Regeln
+```
+
+Zum Ausprobieren zwei Browserfenster öffnen (eins davon privat) und jeweils als Gast anmelden.
+
+**Ohne eigenen Server:** Alle Schreibzugriffe kommen vom Browser, `firestore.rules` prüft Zugreihenfolge,
+Uhren und Partie-Ende. Die Legalität eines Zuges prüft der Client (chess.js); wer sehr gezielt
+schummeln will, könnte das umgehen. Für mehr Sicherheit ließe sich später eine Cloud Function ergänzen.
 
 ## Lizenz-Hinweis
 

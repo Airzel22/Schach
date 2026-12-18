@@ -9,12 +9,67 @@ service cloud.firestore {
     function me() { return request.auth.uid; }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
-    // ------------------------------------------------------------ Profile
-    // Hinweis für das Ratings-Modul: Rating-Felder hier bei Bedarf absichern.
+    // ------------------------------------------------------------ Profile & Ratings
+    // Jeder Spieler aktualisiert nur sein eigenes Rating, und nur über einen Verlaufseintrag,
+    // der zu einer beendeten Partie passt. Ohne Cloud Functions (Blaze-Tarif) ist die
+    // Glicko-Rechnung selbst nicht prüfbar; die Regeln begrenzen aber, was ein Client schreiben kann.
+    function defaultCategory() {
+      return { 'rating': 1500, 'rd': 350, 'vol': 0.06, 'games': 0, 'wins': 0, 'losses': 0, 'draws': 0 };
+    }
+    function categoryOf(tc) {
+      let est = tc.initial + 40 * tc.increment;
+      return est < 180 ? 'bullet' : (est < 600 ? 'blitz' : 'rapid');
+    }
+    function scoreOf(result, color) {
+      return result == '1/2-1/2' ? 0.5
+        : ((result == '1-0') == (color == 'w') ? 1 : 0);
+    }
+    function validRatingUpdate(uid) {
+      let gid = request.resource.data.get('lastRatedGame', '');
+      let h = getAfter(/databases/$(database)/documents/users/$(uid)/ratingHistory/$(gid)).data;
+      let oldR = resource.data.ratings[h.category];
+      let newR = request.resource.data.ratings[h.category];
+      return gid != resource.data.get('lastRatedGame', '')
+        && !exists(/databases/$(database)/documents/users/$(uid)/ratingHistory/$(gid))
+        && request.resource.data.ratings.diff(resource.data.ratings).affectedKeys().hasOnly([h.category])
+        && h.before.rating == oldR.rating && h.before.rd == oldR.rd
+        && newR.rating == h.after.rating && newR.rd == h.after.rd && newR.vol == h.after.vol
+        && newR.games == oldR.games + 1
+        && newR.wins == oldR.wins + (h.score == 1 ? 1 : 0)
+        && newR.losses == oldR.losses + (h.score == 0 ? 1 : 0)
+        && newR.draws == oldR.draws + (h.score == 0.5 ? 1 : 0);
+    }
+
     match /users/{uid} {
-      allow read: if signedIn();
-      allow create, update: if signedIn() && me() == uid;
-      allow delete: if false;
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.ratings == {
+          'bullet': defaultCategory(), 'blitz': defaultCategory(), 'rapid': defaultCategory()
+        }
+        && !('lastRatedGame' in request.resource.data);
+      allow update: if request.auth != null && request.auth.uid == uid
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['ratings', 'lastRatedGame'])
+            || validRatingUpdate(uid));
+
+      match /ratingHistory/{gameId} {
+        allow read: if request.auth != null;
+        allow create: if request.auth != null && request.auth.uid == uid && isValidHistory(uid, gameId);
+        allow update, delete: if false;
+      }
+    }
+    function isValidHistory(uid, gameId) {
+      let g = get(/databases/$(database)/documents/games/$(gameId)).data;
+      let h = request.resource.data;
+      let color = g.white == uid ? 'w' : 'b';
+      let opp = color == 'w' ? g.black : g.white;
+      return g.status == 'finished' && g.get('rated', true) != false
+        && (g.white == uid || g.black == uid) && opp != null
+        && h.gameId == gameId && h.color == color && h.opponent == opp
+        && h.category == categoryOf(g.timeControl)
+        && h.score == scoreOf(g.result, color)
+        && math.abs(h.after.rating - h.before.rating) <= 2 * h.before.rd
+        && h.after.rd >= 45 && h.after.rd <= 350
+        && getAfter(/databases/$(database)/documents/users/$(uid)).data.lastRatedGame == gameId;
     }
 
     // ------------------------------------------------------------ Freunde
@@ -58,6 +113,9 @@ service cloud.firestore {
           && n().clocks.w == n().timeControl.initial * 1000
           && n().clocks.b == n().timeControl.initial * 1000
           && n().rated is bool
+          // Gewertet nur mit Uhr und nicht als Gast
+          && (n().rated == false
+              || (n().timeControl.initial > 0 && request.auth.token.firebase.sign_in_provider != 'anonymous'))
           && n().drawOffer == null && n().rematchOffer == null && n().rematchGameId == null
           && n().result == null && n().winner == null;
       }
