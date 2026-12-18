@@ -85,3 +85,26 @@
   .side-panel { width: 100%; position: static; max-height: none; }
   .level-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* ---------- Adaptiver Bot ---------- */
+.level.adaptive-card {
+  width: 100%; margin-top: 1.25rem; flex-direction: row; justify-content: space-between; gap: 1rem;
+  padding: 0.9rem 1.1rem; text-align: left;
+}
+.adaptive-icon { font-size: 1.8rem; }
+.adaptive-text { flex: 1; display: flex; flex-direction: column; gap: 0.2rem; }
+.adaptive-text .level-name { text-align: left; }
+.adaptive-rating { display: flex; flex-direction: column; align-items: center; }
+.adaptive-meta { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.6rem; font-size: 0.85rem; }
+.adaptive-dot {
+  width: 1.4rem; height: 1.4rem; border-radius: 5px; display: grid; place-items: center; font-size: 0.7rem; font-weight: 800;
+  background: var(--panel-2);
+}
+.adaptive-dot.s2 { background: #2f6b45; }
+.adaptive-dot.s0 { background: #7a2f2f; }
+.link-btn { margin-left: auto; background: none; border: 0; color: var(--accent); font-weight: 600; cursor: pointer; }
+.adaptive-result { margin-top: 0.5rem; font-weight: 600; font-size: 0.9rem; }
+.adaptive-result .up { color: #5fd08a; }
+.adaptive-result .down { color: #f07b7b; }
+.adaptive-result .muted { font-weight: 400; font-size: 0.8rem; margin-top: 0.2rem; }
+.adaptive-hint { font-size: 0.82rem; }

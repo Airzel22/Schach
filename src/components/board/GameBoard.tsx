@@ -3,6 +3,7 @@ import { Chessboard, type Arrow, type PieceDropHandlerArgs, type SquareHandlerAr
 import type { Chess, Move } from 'chess.js'
 import type { MoveInput } from '../../game/useChessGame'
 import { playSound, useBoardSettings, useMoveSound } from '../../features/settings'
+import { PromotionPicker, type PromotionPiece } from './PromotionPicker'
 import './board.css'
 
 export interface GameBoardProps {
@@ -34,6 +35,7 @@ export function GameBoard({
   renderSquareOverlay,
 }: GameBoardProps) {
   const [selected, setSelected] = useState<string | null>(null)
+  const [promotion, setPromotion] = useState<{ from: string; to: string; fen: string } | null>(null)
   const fen = game.fen()
   const turn = game.turn()
   const canMoveNow = playerColor === 'both' || playerColor === turn
@@ -56,10 +58,23 @@ export function GameBoard({
   const tryMove = (from: string, to: string) => {
     const piece = game.get(from as never)
     const isPromotion = piece?.type === 'p' && (to[1] === '8' || to[1] === '1')
-    const ok = onMove({ from, to, promotion: isPromotion ? 'q' : undefined })
-    if (!ok && from !== to) playSound('illegal')
     setSelected(null)
+    if (isPromotion) {
+      // Nur bei legalem Zug nachfragen; die Figur springt bis zur Auswahl zurück
+      const legal = game.moves({ square: from as never, verbose: true }).some((m) => m.to === to && m.promotion)
+      if (legal) setPromotion({ from, to, fen })
+      else playSound('illegal')
+      return false
+    }
+    const ok = onMove({ from, to })
+    if (!ok && from !== to) playSound('illegal')
     return ok
+  }
+
+  const choosePromotion = (piece: PromotionPiece) => {
+    if (!promotion) return
+    setPromotion(null)
+    onMove({ from: promotion.from, to: promotion.to, promotion: piece })
   }
 
   const onPieceDrop = ({ sourceSquare, targetSquare }: PieceDropHandlerArgs) => {
@@ -104,6 +119,15 @@ export function GameBoard({
 
   return (
     <div className="board-frame">
+      {promotion && promotion.fen === fen && canMoveNow && (
+        <PromotionPicker
+          square={promotion.to}
+          color={turn}
+          orientation={orientation}
+          onSelect={choosePromotion}
+          onCancel={() => setPromotion(null)}
+        />
+      )}
       <Chessboard
         options={{
           ...appearance,

@@ -6,7 +6,7 @@ import { Button } from '../../components/ui/Button'
 import { BOT_LEVELS } from '../../engine/botLevels'
 import { getEngine } from '../../engine/stockfish'
 import { uciToMove, useChessGame, type MoveInput } from '../../game/useChessGame'
-import { useOpeningProgress } from './progress'
+import { formatDue, useOpeningProgress } from './progress'
 import { buildTree, lineById, matchChild, pickBotMove, walk } from './tree'
 import type { Opening } from './types'
 
@@ -14,7 +14,9 @@ interface Props {
   opening: Opening
   /** Eine bestimmte Variante oder 'all' (der Bot wählt Abzweigungen zufällig) */
   lineId: string | 'all'
-  onLineChange: (id: string | 'all') => void
+  onLineChange?: (id: string | 'all') => void
+  /** Wiederholungs-Sitzung: Variantenwahl ausblenden, nach dem Ende "Weiter" anbieten */
+  review?: { onNext: (clean: boolean) => void; nextLabel: string }
 }
 
 /** book = im Eröffnungsbuch, done = Variante zu Ende, free = freies Weiterspielen gegen Stockfish */
@@ -30,7 +32,7 @@ const HINT_SQUARE: CSSProperties = { boxShadow: 'inset 0 0 0 4px rgba(96, 165, 2
 const WRONG_SQUARE: CSSProperties = { boxShadow: 'inset 0 0 0 999px rgba(239, 68, 68, 0.5)' }
 
 /** Übungsmodus: Du spielst die Eröffnung, der Bot antwortet mit Buchzügen aus allen Varianten. */
-export default function PracticeMode({ opening, lineId, onLineChange }: Props) {
+export default function PracticeMode({ opening, lineId, onLineChange, review }: Props) {
   const lines = useMemo(() => {
     const l = lineById(opening, lineId)
     return l ? [l] : opening.lines
@@ -39,7 +41,7 @@ export default function PracticeMode({ opening, lineId, onLineChange }: Props) {
 
   const chess = useChessGame()
   const { game, fen, turn, moves, cursor, result } = chess
-  const { mastered, markMastered } = useOpeningProgress()
+  const { mastered, due, card, recordResult } = useOpeningProgress()
   const me = opening.side
 
   const [phase, setPhase] = useState<Phase>('book')
@@ -62,13 +64,16 @@ export default function PracticeMode({ opening, lineId, onLineChange }: Props) {
       // Variante zu Ende: alle Varianten, die genau hier enden, gelten als geschafft
       const ended = lines.filter((l) => l.moves.length === sans.length && node.lineIds.includes(l.id))
       const clean = mistakes === 0
-      if (clean) markMastered(opening.id, ended.map((l) => l.id))
+      recordResult(opening.id, ended.map((l) => l.id), clean)
       setFinished({ names: ended.map((l) => l.name), clean })
       setPhase('done')
       return
     }
     if (turn === me) return
-    const reply = pickBotMove(node, mastered(opening.id))
+    // Bot bevorzugt Varianten, die noch nicht gelernt oder gerade fällig sind
+    const dueIds = new Set(due(opening.id).map((d) => d.lineId))
+    const known = new Set([...mastered(opening.id)].filter((id) => !dueIds.has(id)))
+    const reply = pickBotMove(node, known)
     if (!reply) return
     const t = setTimeout(() => chess.makeMove(reply.san), 550)
     return () => {
@@ -158,6 +163,8 @@ export default function PracticeMode({ opening, lineId, onLineChange }: Props) {
   const bookDepth = Math.max(...lines.map((l) => l.moves.length))
   const progressPct = phase === 'book' ? Math.min(100, (sans.length / bookDepth) * 100) : 100
   const done = mastered(opening.id)
+  const dueIds = new Set(due(opening.id).map((d) => d.lineId))
+  const nextDue = finished && lines.length ? card(opening.id, lines.find((l) => finished.names.includes(l.name))?.id ?? '') : undefined
 
   return (
     <div className="play-layout">
@@ -179,6 +186,7 @@ export default function PracticeMode({ opening, lineId, onLineChange }: Props) {
           <span className="badge">{phase === 'free' ? 'Freies Spiel' : `Fehler: ${mistakes}`}</span>
         </div>
 
+        {!review && onLineChange && (
         <div>
           <h3 className="op-label">Was üben?</h3>
           <div className="op-lines">
@@ -187,12 +195,13 @@ export default function PracticeMode({ opening, lineId, onLineChange }: Props) {
             </button>
             {opening.lines.map((l) => (
               <button key={l.id} className={`chip ${l.id === lineId ? 'active' : ''}`} onClick={() => onLineChange(l.id)}>
-                {done.has(l.id) && <span className="check">✓</span>}
+                {dueIds.has(l.id) ? <span className="due">⏰</span> : done.has(l.id) && <span className="check">✓</span>}
                 {l.name}
               </button>
             ))}
           </div>
         </div>
+        )}
 
         {phase === 'book' && (
           <>
@@ -218,8 +227,11 @@ export default function PracticeMode({ opening, lineId, onLineChange }: Props) {
             {finished.clean ? '🏆 Variante gemeistert!' : 'Variante geschafft!'}
             <div className="small" style={{ fontWeight: 500, marginTop: '0.3rem' }}>
               {finished.names.join(', ')}
-              {!finished.clean && ` · ${mistakes} Fehler. Spiel sie nochmal fehlerfrei, um sie abzuhaken.`}
+              {!finished.clean && ` · ${mistakes} Fehler. Sie kommt gleich wieder dran, bis sie sitzt.`}
             </div>
+            {nextDue && finished.clean && (
+              <div className="small" style={{ fontWeight: 500 }}>Nächste Wiederholung: {formatDue(nextDue.due)}</div>
+            )}
             {lastComment && <p className="small" style={{ fontWeight: 400 }}>{lastComment}</p>}
           </div>
         )}
@@ -258,9 +270,15 @@ export default function PracticeMode({ opening, lineId, onLineChange }: Props) {
             </label>
             <div className="action-row">
               <Button onClick={() => setPhase('free')}>🤖 Weiterspielen</Button>
-              <Button variant="primary" onClick={restart}>
-                {lineId === 'all' ? 'Nächste Variante' : 'Nochmal'}
-              </Button>
+              {review ? (
+                <Button variant="primary" onClick={() => review.onNext(finished?.clean ?? false)}>
+                  {review.nextLabel}
+                </Button>
+              ) : (
+                <Button variant="primary" onClick={restart}>
+                  {lineId === 'all' ? 'Nächste Variante' : 'Nochmal'}
+                </Button>
+              )}
             </div>
           </>
         )}
@@ -268,7 +286,11 @@ export default function PracticeMode({ opening, lineId, onLineChange }: Props) {
         {phase === 'free' && (
           <div className="action-row">
             <Button onClick={takeBack} disabled={cursor === 0}>↶ Zurücknehmen</Button>
-            <Button variant="primary" onClick={restart}>Neu üben</Button>
+            {review ? (
+              <Button variant="primary" onClick={() => review.onNext(finished?.clean ?? false)}>{review.nextLabel}</Button>
+            ) : (
+              <Button variant="primary" onClick={restart}>Neu üben</Button>
+            )}
           </div>
         )}
       </aside>

@@ -15,7 +15,8 @@
     "emulators": "npx -y firebase-tools emulators:start --only auth,firestore --project demo-schach",
     "dev:emulators": "VITE_FIREBASE_EMULATORS=true vite",
     "test:rules": "npx -y firebase-tools emulators:exec --only firestore --project demo-schach-rules \"node --test --test-reporter=spec tests/firestore.rules.test.mjs\"",
-    "test:ratings": "node --test src/features/ratings/ratings.test.ts"
+    "test:ratings": "node --test src/features/ratings/ratings.test.ts",
+    "test:bot": "node --test src/features/play-bot/adaptive.test.ts"
   },
   "dependencies": {
     "chess.js": "^1.4.0",
