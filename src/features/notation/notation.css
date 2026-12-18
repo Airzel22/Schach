@@ -1,0 +1,101 @@
+/* ---------- Übersicht ---------- */
+.nt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1rem; }
+.nt-card { padding: 1.3rem; display: flex; flex-direction: column; gap: 0.3rem; transition: transform 0.15s, border-color 0.15s; }
+.nt-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+.nt-card h2 { margin: 0.3rem 0 0; }
+.nt-card p { margin: 0; flex: 1; font-size: 0.9rem; }
+.nt-card .badge { align-self: flex-start; }
+.nt-card-main { background: linear-gradient(160deg, #3a3324, var(--panel) 70%); border-color: #5a4a2a; }
+
+.nt-weak { margin-top: 1.5rem; padding: 1.3rem; display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: flex-start; }
+.nt-weak-board {
+  display: grid; grid-template-columns: repeat(8, 1fr); width: 240px; aspect-ratio: 1; border-radius: 6px; overflow: hidden; flex-shrink: 0;
+}
+.nt-weak-board span { display: grid; place-items: center; font-size: 0.65rem; font-weight: 800; color: #fff; }
+.nt-weak-board .light { background: var(--sq-light); }
+.nt-weak-board .dark { background: var(--sq-dark); }
+.nt-weak-text { flex: 1; min-width: 240px; }
+.nt-weak-text p { margin: 0 0 0.5rem; }
+.nt-confusions { margin: 0 0 0.8rem; padding-left: 1.1rem; font-size: 0.9rem; display: flex; flex-direction: column; gap: 0.2rem; }
+.nt-weak-actions { display: flex; gap: 0.5rem; }
+
+/* ---------- Brett & Aufgabe ---------- */
+.nt-board .sq { display: block; }
+.nt-label {
+  position: absolute; left: 4px; bottom: 2px; font-size: clamp(0.55rem, 1.4vw, 0.85rem); font-weight: 800; color: rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+.nt-prompt {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.2rem; padding: 0.5rem 1rem;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px; font-size: 1.1rem;
+  max-width: min(78vh, 760px); transition: background 0.15s, border-color 0.15s;
+}
+.nt-prompt.ok { border-color: #4ade80; background: #1f3326; }
+.nt-prompt.bad { border-color: var(--danger); background: #3a2020; animation: nt-shake 0.3s; }
+.nt-big { font-size: 1.7rem; color: var(--accent); font-weight: 800; margin: 0 0.2rem; font-variant-numeric: tabular-nums; }
+.nt-verdict { font-size: 1.6rem; font-weight: 800; }
+.nt-prompt.ok .nt-verdict { color: #4ade80; }
+.nt-prompt.bad .nt-verdict { color: var(--danger); }
+@keyframes nt-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+/* ---------- Seitenleiste ---------- */
+.nt-setting { display: flex; flex-direction: column; gap: 0.35rem; }
+.nt-setting .segmented button { flex: 1; }
+.nt-toggle { display: flex; gap: 0.5rem; align-items: center; font-size: 0.9rem; cursor: pointer; }
+.nt-toggle input { accent-color: var(--accent); width: 16px; height: 16px; }
+.nt-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+.nt-stats div { background: var(--bg-2); border-radius: 10px; padding: 0.5rem 0.7rem; display: flex; flex-direction: column; }
+.nt-stats b { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.nt-hurry { color: var(--danger); }
+.nt-pad { display: flex; flex-direction: column; gap: 0.4rem; }
+.nt-pad-row { display: grid; grid-template-columns: repeat(8, 1fr); gap: 0.3rem; }
+.nt-key {
+  border: 1px solid var(--border); background: var(--panel-2); border-radius: 8px; padding: 0.6rem 0; font-weight: 800; font-size: 1.05rem;
+}
+.nt-key:hover:not(:disabled) { background: #363b46; }
+.nt-key.active { background: var(--accent); color: var(--accent-text); }
+.nt-key:disabled { opacity: 0.35; cursor: not-allowed; }
+.nt-options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.nt-option {
+  border: 1px solid var(--border); background: var(--panel-2); border-radius: 10px; padding: 0.8rem; font-weight: 800; font-size: 1.2rem;
+  position: relative; transition: background 0.15s;
+}
+.nt-option:hover:not(:disabled) { background: #363b46; border-color: var(--accent); }
+.nt-option.ok { background: #1f3326; border-color: #4ade80; }
+.nt-option-key { position: absolute; top: 4px; left: 7px; font-size: 0.65rem; color: var(--muted); }
+.nt-feedback.ok { border-left-color: #4ade80; }
+.nt-feedback.bad { border-left-color: var(--danger); }
+.nt-result { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; padding: 0.8rem 0; text-align: center; }
+.nt-result-score { font-size: 3.5rem; font-weight: 800; color: var(--accent); line-height: 1; }
+.nt-mistakes { margin: 0; padding-left: 1.1rem; font-size: 0.85rem; color: var(--muted); display: flex; flex-direction: column; gap: 0.15rem; }
+
+/* ---------- Grundlagen ---------- */
+.nt-basics .side-panel { overflow-y: auto; }
+.nt-lesson { display: flex; flex-direction: column; gap: 0.7rem; }
+.nt-lesson p { margin: 0; line-height: 1.45; }
+.nt-lesson ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.35rem; line-height: 1.45; }
+.nt-table { width: 100%; border-collapse: collapse; }
+.nt-table th { text-align: left; font-size: 0.75rem; color: var(--muted); font-weight: 600; padding: 0.2rem 0.4rem; }
+.nt-table td { padding: 0.35rem 0.4rem; }
+.nt-table tbody tr { cursor: pointer; border-radius: 8px; }
+.nt-table tbody tr:hover { background: var(--panel-2); }
+.nt-table tbody tr.active { background: #3a3324; }
+.nt-glyph { font-size: 1.5rem; line-height: 1; width: 2rem; }
+.nt-symbols { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; }
+.nt-symbol code { white-space: nowrap; }
+.nt-symbol {
+  border: 1px solid var(--border); background: var(--panel-2); border-radius: 8px; padding: 0.45rem 0.6rem; text-align: left;
+  display: flex; flex-direction: column; gap: 0.1rem; font-size: 0.8rem;
+}
+.nt-symbol code { font-weight: 800; color: var(--accent); font-size: 0.95rem; min-width: 2.4rem; }
+.nt-symbol.active { border-color: var(--accent); background: #3a3324; }
+.nt-annotations { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem 0.8rem; font-size: 0.85rem; color: var(--muted); }
+.nt-annotations code { color: var(--text); font-weight: 800; display: inline-block; min-width: 1.6rem; }
+.nt-gamelist { display: flex; flex-wrap: wrap; gap: 0.15rem 0.6rem; background: var(--bg-2); border-radius: 8px; padding: 0.5rem; }
+.nt-gamepair { display: inline-flex; align-items: center; gap: 0.1rem; font-size: 0.9rem; }
+.nt-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+
+@media (max-width: 900px) {
+  .nt-prompt { width: 100%; }
+  .nt-board, .nt-prompt { max-width: min(78vh, 760px); }
+}
