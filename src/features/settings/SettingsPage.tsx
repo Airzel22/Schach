@@ -152,6 +152,13 @@ export default function SettingsPage() {
               <span>Figuren-Animationen</span>
               <input type="checkbox" checked={s.animations} onChange={(e) => s.set({ animations: e.target.checked })} />
             </label>
+            <label className="settings-row settings-toggle">
+              <span>
+                Premoves
+                <span className="muted small"> (Zug vormerken, während der Gegner überlegt; Rechtsklick löscht)</span>
+              </span>
+              <input type="checkbox" checked={s.premoves} onChange={(e) => s.set({ premoves: e.target.checked })} />
+            </label>
           </section>
         </div>
 

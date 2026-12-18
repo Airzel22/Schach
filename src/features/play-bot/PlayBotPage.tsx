@@ -179,6 +179,7 @@ export default function PlayBotPage() {
           lastMove={chess.lastMove}
           orientation={orientation}
           playerColor={gameOver ? null : playerColor}
+          allowPremoves={atLatest}
           onMove={(m) => !!chess.makeMove(m)}
           squareStyles={assistant.squareStyles}
           arrows={assistant.arrows}

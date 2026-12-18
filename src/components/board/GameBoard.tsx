@@ -1,8 +1,9 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Chessboard, type Arrow, type PieceDropHandlerArgs, type SquareHandlerArgs } from 'react-chessboard'
 import type { Chess, Move } from 'chess.js'
 import type { MoveInput } from '../../game/useChessGame'
-import { playSound, useBoardSettings, useMoveSound } from '../../features/settings'
+import { playSound, useBoardSettings, useMoveSound, useSettings } from '../../features/settings'
+import { applyPremoves, piecesFromFen, plyFromFen, premoveTargets, toMoveInput, type Premove } from './premove'
 import { PromotionPicker, type PromotionPiece } from './PromotionPicker'
 import './board.css'
 
@@ -19,10 +20,18 @@ export interface GameBoardProps {
   arrows?: Arrow[]
   /** Erweiterungspunkt: eigenes Overlay pro Feld (z. B. Pin-Icon im Hilfsmodus). */
   renderSquareOverlay?: (square: string) => ReactNode
+  /**
+   * Premoves erlauben: Während der Gegner am Zug ist, kann der Nutzer Züge vormerken,
+   * die sofort nach dem gegnerischen Zug ausgeführt werden (sofern dann legal).
+   * Nur wirksam, wenn `playerColor` eine Farbe ist und die Einstellung an ist.
+   */
+  allowPremoves?: boolean
 }
 
 const LAST_MOVE = 'rgba(245, 197, 66, 0.42)'
 const SELECTED = 'rgba(245, 197, 66, 0.6)'
+const PREMOVE = 'rgba(214, 84, 84, 0.55)'
+const PREMOVE_SELECTED = 'rgba(214, 84, 84, 0.75)'
 
 export function GameBoard({
   game,
@@ -33,6 +42,7 @@ export function GameBoard({
   squareStyles,
   arrows,
   renderSquareOverlay,
+  allowPremoves = false,
 }: GameBoardProps) {
   const [selected, setSelected] = useState<string | null>(null)
   const [promotion, setPromotion] = useState<{ from: string; to: string; fen: string } | null>(null)
@@ -42,6 +52,60 @@ export function GameBoard({
   // Figurenset, Koordinaten, Animationen und Zug-Sounds aus den Einstellungen
   const appearance = useBoardSettings()
   useMoveSound(game, lastMove)
+
+  // --- Premoves ---
+  const premoveSetting = useSettings((s) => s.premoves)
+  const myColor = playerColor === 'w' || playerColor === 'b' ? playerColor : null
+  const premoveOn = allowPremoves && premoveSetting && !!myColor
+  const premoveMode = premoveOn && !canMoveNow
+  const [premoves, setPremoves] = useState<Premove[]>([])
+  const realPieces = useMemo(() => piecesFromFen(fen), [fen])
+  // Stellung, wie sie nach den vorgemerkten Zügen aussähe (das zeigt das Brett an)
+  const shownPieces = useMemo(() => applyPremoves(realPieces, premoves), [realPieces, premoves])
+
+  // Premoves verfallen, wenn sie nicht mehr erlaubt sind (Partieende, Zugliste ansehen, Einstellung aus)
+  useEffect(() => {
+    if (!premoveOn) setPremoves([])
+  }, [premoveOn])
+
+  // Nach jedem neuen Halbzug: ist der Gegner gerade fertig, den ersten Premove ausführen
+  const lastPly = useRef(plyFromFen(fen))
+  useEffect(() => {
+    const ply = plyFromFen(fen)
+    const prev = lastPly.current
+    lastPly.current = ply
+    if (premoves.length === 0) return
+    if (ply !== prev + 1 || !premoveOn) {
+      // Zurückgenommen, gesprungen oder neue Partie: Vormerkungen passen nicht mehr
+      setPremoves([])
+      return
+    }
+    if (!canMoveNow) return // das war unser eigener (vorgemerkter) Zug, Rest bleibt stehen
+    const [first, ...rest] = premoves
+    const ok = onMove(toMoveInput(realPieces, first))
+    setPremoves(ok ? rest : [])
+    setSelected(null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fen])
+
+  const premoveTargetList = useMemo(
+    () => (premoveMode && selected ? premoveTargets(shownPieces, selected) : []),
+    [premoveMode, selected, shownPieces],
+  )
+
+  const isOwnPremovePiece = (square: string) => premoveMode && shownPieces[square]?.[0] === myColor
+
+  const queuePremove = (from: string, to: string) => {
+    setSelected(null)
+    if (from === to || !premoveTargets(shownPieces, from).includes(to)) return false
+    setPremoves((list) => [...list, { from, to }])
+    return true
+  }
+
+  const clearPremoves = () => {
+    setPremoves([])
+    setSelected(null)
+  }
 
   const targets = useMemo(() => {
     if (!selected) return []
@@ -78,11 +142,21 @@ export function GameBoard({
   }
 
   const onPieceDrop = ({ sourceSquare, targetSquare }: PieceDropHandlerArgs) => {
-    if (!targetSquare || !canMoveNow) return false
+    if (!targetSquare) return false
+    if (premoveMode) return queuePremove(sourceSquare, targetSquare)
+    if (!canMoveNow) return false
     return tryMove(sourceSquare, targetSquare)
   }
 
   const onSquareClick = ({ square }: SquareHandlerArgs) => {
+    if (premoveMode) {
+      if (selected && premoveTargetList.includes(square)) {
+        queuePremove(selected, square)
+        return
+      }
+      setSelected(isOwnPremovePiece(square) && square !== selected ? square : null)
+      return
+    }
     if (!canMoveNow) return
     if (selected && targets.some((t) => t.to === square)) {
       tryMove(selected, square)
@@ -104,7 +178,14 @@ export function GameBoard({
         .find((p) => p && p.type === 'k' && p.color === turn)
       if (king) s[king.square] = { background: 'radial-gradient(circle, rgba(239,68,68,.95) 0%, rgba(239,68,68,.5) 45%, transparent 75%)' }
     }
-    if (selected) s[selected] = { ...s[selected], background: SELECTED }
+    for (const pm of premoves) {
+      s[pm.from] = { ...s[pm.from], background: PREMOVE }
+      s[pm.to] = { ...s[pm.to], background: PREMOVE }
+    }
+    if (selected) s[selected] = { ...s[selected], background: premoveMode ? PREMOVE_SELECTED : SELECTED }
+    for (const to of premoveTargetList) {
+      s[to] = { ...s[to], backgroundImage: 'radial-gradient(circle, rgba(15,23,42,.22) 18%, transparent 20%)' }
+    }
     for (const t of targets) {
       s[t.to] = {
         ...s[t.to],
@@ -115,7 +196,7 @@ export function GameBoard({
     }
     return { ...s, ...squareStyles }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fen, lastMove, selected, targets, squareStyles])
+  }, [fen, lastMove, selected, targets, squareStyles, premoves, premoveTargetList, premoveMode])
 
   return (
     <div className="board-frame">
@@ -131,11 +212,12 @@ export function GameBoard({
       <Chessboard
         options={{
           ...appearance,
-          position: fen,
+          position: premoves.length ? toPosition(shownPieces) : fen,
           boardOrientation: orientation,
           onPieceDrop,
           onSquareClick,
-          canDragPiece: ({ square }) => !!square && isOwnPiece(square),
+          onSquareRightClick: premoves.length ? clearPremoves : undefined,
+          canDragPiece: ({ square }) => !!square && (isOwnPiece(square) || isOwnPremovePiece(square)),
           squareStyles: styles,
           arrows,
           animationDurationInMs: 180,
@@ -155,4 +237,9 @@ export function GameBoard({
       />
     </div>
   )
+}
+
+/** Figurenkarte in react-chessboards Positionsformat ({ e4: { pieceType: 'wP' } }). */
+function toPosition(pieces: Record<string, string>) {
+  return Object.fromEntries(Object.entries(pieces).map(([square, pieceType]) => [square, { pieceType }]))
 }

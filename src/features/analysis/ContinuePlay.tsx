@@ -139,6 +139,7 @@ function ContinueGame({
           lastMove={chess.lastMove}
           orientation={color === 'w' ? 'white' : 'black'}
           playerColor={result.over ? null : color}
+          allowPremoves
           onMove={(m) => !!chess.makeMove(m)}
         />
       </div>

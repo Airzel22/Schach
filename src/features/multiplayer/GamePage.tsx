@@ -330,6 +330,7 @@ function OnlineBoard({ game: g }: { game: OnlineGame }) {
           lastMove={history[ply - 1]}
           orientation={orientation}
           playerColor={live && myColor && view === null ? myColor : null}
+          allowPremoves
           onMove={onMove}
         />
         {bar(api.opposite(top))}
