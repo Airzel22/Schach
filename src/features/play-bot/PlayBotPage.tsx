@@ -28,7 +28,11 @@ export default function PlayBotPage() {
 
   const playerColor = settings?.color ?? 'w'
   const botColor = playerColor === 'w' ? 'b' : 'w'
-  const assistant = useAssistant(game, assistantOn)
+  const assistant = useAssistant(game, assistantOn, {
+    playerColor,
+    atLatest,
+    onTakeBack: () => takeBack(),
+  })
   const material = useMemo(() => materialInfo(game), [game])
 
   // Engine schon beim Öffnen der Seite laden
@@ -38,7 +42,7 @@ export default function PlayBotPage() {
 
   // Bot zieht, wenn er am Zug ist und wir an der aktuellsten Stellung sind
   useEffect(() => {
-    if (!settings || !atLatest || result.over || turn !== botColor) return
+    if (!settings || !atLatest || result.over || turn !== botColor || assistant.holdBot) return
     let cancelled = false
     setThinking(true)
     const { skill, depth, movetime } = settings.level
@@ -57,7 +61,7 @@ export default function PlayBotPage() {
       setThinking(false)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fen, atLatest, settings, result.over, turn, botColor])
+  }, [fen, atLatest, settings, result.over, turn, botColor, assistant.holdBot])
 
   const start = (level: BotLevel, color: ColorChoice) => {
     const resolved = color === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : color
@@ -164,7 +168,7 @@ export default function PlayBotPage() {
           <span className="toggle-track" />
           <span>Hilfsmodus</span>
         </label>
-        <AssistantPanel hints={assistant.hints} />
+        {assistantOn && <AssistantPanel hints={assistant.hints} evaluation={assistant.evaluation} analysing={assistant.analysing} />}
 
         <div className="action-row">
           <Button onClick={takeBack} disabled={cursor === 0}>↶ Zurücknehmen</Button>
