@@ -10,6 +10,7 @@ import { useAuth } from '../auth'
 import { CATEGORIES, recordGameResult, type RecordResult } from '../ratings'
 import * as api from './api'
 import { emitOnlineGameFinished } from './events'
+import { AnalyseOnlineLink } from '../analysis/AnalyseLink'
 import { useMe, useTicker } from './hooks'
 import { SignInCard } from './SignInCard'
 import { formatClock, tcLabel } from './timeControls'
@@ -354,6 +355,7 @@ function OnlineBoard({ game: g }: { game: OnlineGame }) {
                 </span>
               </div>
             )}
+            {g.status === 'finished' && <AnalyseOnlineLink game={g} myColor={myColor ?? null} />}
           </div>
         )}
         {live && myColor && (

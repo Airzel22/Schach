@@ -6,6 +6,8 @@ const NAV = [
   { to: '/play/bot', label: 'Gegen Bot', icon: '🤖' },
   { to: '/play/online', label: 'Online', icon: '🌐' },
   { to: '/learn/openings', label: 'Eröffnungen', icon: '📖' },
+  { to: '/analysis', label: 'Analyse', icon: '🔍' },
+  { to: '/stats', label: 'Statistik', icon: '📊' },
   { to: '/profile', label: 'Profil', icon: '📈' },
 ]
 

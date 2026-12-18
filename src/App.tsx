@@ -3,12 +3,18 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { Layout } from './app/Layout'
 import HomePage from './app/HomePage'
 import { AuthProvider } from './features/auth'
+import { registerOnlineRecorder } from './features/analysis/recorder'
 
 // Jedes Feature wird als eigener Chunk geladen
 const PlayBotPage = lazy(() => import('./features/play-bot/PlayBotPage'))
 const OnlinePage = lazy(() => import('./features/multiplayer/OnlinePage'))
 const OpeningsPage = lazy(() => import('./features/openings/OpeningsPage'))
 const RatingsPage = lazy(() => import('./features/ratings/RatingsPage'))
+const AnalysisPage = lazy(() => import('./features/analysis/AnalysisPage'))
+const StatsPage = lazy(() => import('./features/stats/StatsPage'))
+
+// Beendete Online-Partien automatisch für Analyse und Statistik speichern
+registerOnlineRecorder()
 
 export default function App() {
   return (
@@ -22,6 +28,8 @@ export default function App() {
               <Route path="play/online/*" element={<OnlinePage />} />
               <Route path="learn/openings/*" element={<OpeningsPage />} />
               <Route path="profile/*" element={<RatingsPage />} />
+              <Route path="analysis/*" element={<AnalysisPage />} />
+              <Route path="stats" element={<StatsPage />} />
             </Route>
           </Routes>
         </Suspense>

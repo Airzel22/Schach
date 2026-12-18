@@ -7,6 +7,7 @@ import type { BotLevel } from '../../engine/botLevels'
 import { getEngine } from '../../engine/stockfish'
 import { materialInfo } from '../../game/material'
 import { uciToMove, useChessGame } from '../../game/useChessGame'
+import { AnalyseLink, useRecordBotGame } from '../analysis'
 import { AssistantPanel, useAssistant } from '../assistant'
 import { useAuth } from '../auth'
 import { BotSetup, type ColorChoice } from './BotSetup'
@@ -34,6 +35,18 @@ export default function PlayBotPage() {
     onTakeBack: () => takeBack(),
   })
   const material = useMemo(() => materialInfo(game), [game])
+  // Beendete Partie für Analyse & Statistik speichern
+  const analysisId = useRecordBotGame({
+    gameKey: settings,
+    over: result.over,
+    winner: result.over ? result.winner : undefined,
+    reason: result.over ? result.reason : undefined,
+    startFen: chess.startFen,
+    moves,
+    playerColor,
+    botName: `Bot · ${settings?.level.name ?? ''}`,
+    playerName: user?.displayName ?? 'Du',
+  })
 
   // Engine schon beim Öffnen der Seite laden
   useEffect(() => {
@@ -146,7 +159,12 @@ export default function PlayBotPage() {
           <span className="badge">{settings.level.name}</span>
         </div>
 
-        {resultText && <div className="result-banner">{resultText}</div>}
+        {resultText && (
+          <div className="result-banner">
+            {resultText}
+            <AnalyseLink id={analysisId} />
+          </div>
+        )}
         {!atLatest && !result.over && (
           <div className="info-banner">
             Du schaust dir eine frühere Stellung an. Ziehst du hier, spielst du ab dieser Stellung neu weiter.
