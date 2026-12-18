@@ -9,6 +9,7 @@ import { materialInfo } from '../../game/material'
 import { useAuth } from '../auth'
 import { CATEGORIES, recordGameResult, type RecordResult } from '../ratings'
 import * as api from './api'
+import { ChatPanel } from './ChatPanel'
 import { emitOnlineGameFinished } from './events'
 import { AnalyseOnlineLink } from '../analysis/AnalyseLink'
 import { useMe, useTicker } from './hooks'
@@ -334,7 +335,7 @@ function OnlineBoard({ game: g }: { game: OnlineGame }) {
         {bar(api.opposite(top))}
       </div>
 
-      <aside className="side-panel card">
+      <aside className="side-panel card online-side">
         <div className="panel-header">
           <h2>{myColor ? 'Online-Partie' : 'Zuschauen'}</h2>
           <span className="badge">
@@ -394,6 +395,8 @@ function OnlineBoard({ game: g }: { game: OnlineGame }) {
           <Button variant="ghost" title="Zum Ende" onClick={() => setView(null)}>⏭</Button>
           <Button variant="ghost" title="Brett drehen" onClick={() => setFlipped((f) => !f)}>⟲</Button>
         </div>
+
+        {myColor && me && <ChatPanel gameId={g.id} me={me} />}
 
         {live && myColor && (
           <div className="action-row">

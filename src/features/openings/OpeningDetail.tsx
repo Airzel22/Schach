@@ -12,7 +12,7 @@ export default function OpeningDetail() {
   const opening = getOpening(id)
   const [mode, setMode] = useState<Mode>('learn')
   const [lineId, setLineId] = useState<string | 'all'>(opening?.lines[0].id ?? 'all')
-  const { mastered } = useOpeningProgress()
+  const { mastered, due } = useOpeningProgress()
 
   if (!opening) {
     return (
@@ -26,6 +26,7 @@ export default function OpeningDetail() {
   }
 
   const done = mastered(opening.id)
+  const dueIds = new Set(due(opening.id).map((d) => d.lineId))
 
   return (
     <div className="op-detail">
@@ -34,7 +35,7 @@ export default function OpeningDetail() {
         <div className="op-title">
           <h1>{opening.name}</h1>
           <span className="muted small">
-            {opening.eco} · Du spielst {opening.side === 'w' ? 'Weiß' : 'Schwarz'} · {done.size}/{opening.lines.length} gemeistert
+            {opening.eco} · Du spielst {opening.side === 'w' ? 'Weiß' : 'Schwarz'} · {done.size}/{opening.lines.length} gemeistert{dueIds.size > 0 && ` · ${dueIds.size} fällig`}
           </span>
         </div>
         <div className="segmented">
@@ -50,6 +51,7 @@ export default function OpeningDetail() {
           lineId={lineId === 'all' ? opening.lines[0].id : lineId}
           onLineChange={setLineId}
           mastered={done}
+          due={dueIds}
           onPractice={(l) => {
             setLineId(l)
             setMode('practice')

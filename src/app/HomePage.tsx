@@ -4,6 +4,7 @@ const CARDS = [
   { to: '/play/bot', icon: '🤖', title: 'Gegen den Bot', text: 'Acht Stärken von Anfänger bis Großmeister. Mit Zurücknehmen und Hilfsmodus.', primary: true },
   { to: '/play/online', icon: '🌐', title: 'Online spielen', text: 'Freunde per Link herausfordern oder einen Gegner suchen.' },
   { to: '/learn/openings', icon: '📖', title: 'Eröffnungen lernen', text: 'Damengambit & Co. Schritt für Schritt lernen und gegen den Bot üben.' },
+  { to: '/learn/notation', icon: '🔤', title: 'Notation lernen', text: 'Wo ist e6, was heißt Sc6? Felder und Züge spielerisch lesen lernen.' },
   { to: '/analysis', icon: '🔍', title: 'Partieanalyse', text: 'Jeder Zug bewertet, der Coach erklärt deine Fehler. Ab jeder Stellung weiterspielen.' },
   { to: '/stats', icon: '📊', title: 'Statistiken', text: 'Wo du Punkte liegen lässt und warum, mit Trainingstipps.' },
   { to: '/profile', icon: '📈', title: 'Ratings', text: 'Deine Wertungen und Statistiken auf einen Blick.' },
