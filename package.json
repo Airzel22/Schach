@@ -11,7 +11,8 @@
     "postinstall": "node scripts/copy-engine.mjs",
     "predev": "node scripts/copy-engine.mjs",
     "prebuild": "node scripts/copy-engine.mjs",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "test:ratings": "node --test src/features/ratings/ratings.test.ts"
   },
   "dependencies": {
     "chess.js": "^1.4.0",

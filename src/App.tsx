@@ -21,7 +21,7 @@ export default function App() {
               <Route path="play/bot" element={<PlayBotPage />} />
               <Route path="play/online/*" element={<OnlinePage />} />
               <Route path="learn/openings/*" element={<OpeningsPage />} />
-              <Route path="profile" element={<RatingsPage />} />
+              <Route path="profile/*" element={<RatingsPage />} />
             </Route>
           </Routes>
         </Suspense>
