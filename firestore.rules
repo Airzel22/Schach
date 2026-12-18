@@ -1,8 +1,15 @@
 rules_version = '2';
-// Erste, bewusst strenge Regeln. Das Multiplayer-Modul verfeinert sie.
+
+// Sicherheitsregeln für Zugzwang. Kein Backend-Code: alle Schreibzugriffe kommen vom Client,
+// deshalb prüfen die Regeln, wer was ändern darf (Zugreihenfolge, Uhren, Partie-Ende).
+// Tests: npm run test:rules (startet den Firestore-Emulator).
 service cloud.firestore {
   match /databases/{database}/documents {
-    // ---------- Ratings (features/ratings) ----------
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    // ------------------------------------------------------------ Profile & Ratings
     // Jeder Spieler aktualisiert nur sein eigenes Rating, und nur über einen Verlaufseintrag,
     // der zu einer beendeten Partie passt. Ohne Cloud Functions (Blaze-Tarif) ist die
     // Glicko-Rechnung selbst nicht prüfbar; die Regeln begrenzen aber, was ein Client schreiben kann.
@@ -64,16 +71,171 @@ service cloud.firestore {
         && h.after.rd >= 45 && h.after.rd <= 350
         && getAfter(/databases/$(database)/documents/users/$(uid)).data.lastRatedGame == gameId;
     }
-    match /games/{gameId} {
-      allow read: if true;
-      allow create: if request.auth != null;
-      allow update: if request.auth != null
-        && (request.auth.uid == resource.data.white || request.auth.uid == resource.data.black
-            || resource.data.status == 'waiting');
+
+    // ------------------------------------------------------------ Freunde
+    // friendships/{a_b} mit a < b. Anfrage: from legt an (pending), to nimmt an (accepted).
+    match /friendships/{pairId} {
+      function pairOf(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+      allow read: if signedIn() && (resource == null || me() in resource.data.users);
+      allow create: if signedIn()
+        && request.resource.data.from == me()
+        && request.resource.data.to is string
+        && request.resource.data.to != me()
+        && request.resource.data.status == 'pending'
+        && request.resource.data.users.size() == 2
+        && request.resource.data.users.hasAll([me(), request.resource.data.to])
+        && pairId == pairOf(me(), request.resource.data.to);
+      allow update: if signedIn()
+        && resource.data.to == me()
+        && resource.data.status == 'pending'
+        && request.resource.data.status == 'accepted'
+        && changed().hasOnly(['status', 'names', 'acceptedAt']);
+      allow delete: if signedIn() && me() in resource.data.users;
     }
+
+    // ------------------------------------------------------------ Partien
+    match /games/{gameId} {
+      function n() { return request.resource.data; }
+      function o() { return resource.data; }
+      function isPlayer() { return me() == o().white || me() == o().black; }
+      function myColor() { return me() == o().white ? 'w' : 'b'; }
+      function opp(c) { return c == 'w' ? 'b' : 'w'; }
+      function turnColor() { return o().moves.size() % 2 == 0 ? 'w' : 'b'; }
+      function timed() { return o().timeControl.initial > 0; }
+      function clockRunning() { return timed() && o().moves.size() >= 2; }
+      function elapsedMs() { return request.time.toMillis() - o().lastMoveAt.toMillis(); }
+
+      function validNew() {
+        return n().createdBy == me()
+          && n().moves.size() == 0
+          && n().timeControl.initial is int && n().timeControl.initial >= 0 && n().timeControl.initial <= 10800
+          && n().timeControl.increment is int && n().timeControl.increment >= 0 && n().timeControl.increment <= 180
+          && n().clocks.w == n().timeControl.initial * 1000
+          && n().clocks.b == n().timeControl.initial * 1000
+          && n().rated is bool
+          // Gewertet nur mit Uhr und nicht als Gast
+          && (n().rated == false
+              || (n().timeControl.initial > 0 && request.auth.token.firebase.sign_in_provider != 'anonymous'))
+          && n().drawOffer == null && n().rematchOffer == null && n().rematchGameId == null
+          && n().result == null && n().winner == null;
+      }
+      function openGame() {
+        return n().status == 'waiting'
+          && n().mode in ['link', 'friend']
+          && n().players == [me()]
+          && ((n().white == me() && n().black == null) || (n().black == me() && n().white == null))
+          && (n().mode == 'link' ? n().invited == null : (n().invited is string && n().invited != me()));
+      }
+      // Partiesuche: der Gegner muss in der Warteschlange stehen und wird im selben Schritt gepaart.
+      function matchedWith(other) {
+        return other != me()
+          && get(/databases/$(database)/documents/queue/$(other)).data.gameId == null
+          && getAfter(/databases/$(database)/documents/queue/$(other)).data.gameId == gameId;
+      }
+      function matchedGame() {
+        return n().status == 'active'
+          && n().mode == 'matchmaking'
+          && n().invited == null
+          && n().players.size() == 2
+          && n().players.hasAll([n().white, n().black])
+          && me() in n().players
+          && n().lastMoveAt == request.time
+          && matchedWith(n().white == me() ? n().black : n().white);
+      }
+
+      function join() {
+        return o().status == 'waiting'
+          && !(me() in o().players)
+          && (o().invited == null || o().invited == me())
+          && changed().hasOnly(['white', 'black', 'players', 'names', 'status', 'lastMoveAt', 'updatedAt'])
+          && n().status == 'active'
+          && n().players == o().players.concat([me()])
+          && ((o().white == null && n().white == me() && n().black == o().black)
+              || (o().black == null && n().black == me() && n().white == o().white))
+          && n().lastMoveAt == request.time;
+      }
+
+      function clocksOk() {
+        return n().clocks[opp(myColor())] == o().clocks[opp(myColor())]
+          && (clockRunning()
+              ? (elapsedMs() <= o().clocks[myColor()] + 1500
+                 && n().clocks[myColor()] >= 0
+                 && n().clocks[myColor()] <= o().clocks[myColor()] - elapsedMs() + o().timeControl.increment * 1000 + 2000)
+              : n().clocks[myColor()] == o().clocks[myColor()]);
+      }
+      function move() {
+        return o().status == 'active'
+          && isPlayer()
+          && myColor() == turnColor()
+          && n().moves.size() == o().moves.size() + 1
+          && (o().moves.size() == 0 || n().moves[0:o().moves.size()] == o().moves)
+          && changed().hasOnly(['moves', 'fen', 'clocks', 'lastMoveAt', 'updatedAt', 'drawOffer',
+                                'status', 'result', 'winner', 'reason', 'endedAt'])
+          && n().lastMoveAt == request.time
+          && (n().drawOffer == null || n().drawOffer == myColor())
+          && n().status in ['active', 'finished']
+          && clocksOk();
+      }
+
+      function resignOk() {
+        return n().status == 'finished' && n().winner == opp(myColor()) && n().reason == 'Aufgabe';
+      }
+      function drawAgreed() {
+        return n().status == 'finished' && n().winner == null && n().result == '1/2-1/2'
+          && o().drawOffer == opp(myColor());
+      }
+      function abortOk() {
+        return n().status == 'aborted' && o().moves.size() < 2 && n().winner == null && n().result == null;
+      }
+      function timeoutOk() {
+        return clockRunning()
+          && turnColor() == opp(myColor())
+          && elapsedMs() >= o().clocks[turnColor()]
+          && n().status == 'finished'
+          && (n().winner == myColor() || n().winner == null);
+      }
+      function endGame() {
+        return o().status == 'active'
+          && isPlayer()
+          && changed().hasOnly(['status', 'result', 'winner', 'reason', 'endedAt', 'updatedAt', 'drawOffer', 'clocks'])
+          && (!('clocks' in changed()) || timeoutOk())
+          && (resignOk() || drawAgreed() || abortOk() || timeoutOk());
+      }
+
+      function offers() {
+        return isPlayer()
+          && changed().hasOnly(['drawOffer', 'rematchOffer', 'rematchGameId', 'updatedAt'])
+          && (!('drawOffer' in changed())
+              || (o().status == 'active' && (n().drawOffer == null || n().drawOffer == myColor())))
+          && (!('rematchOffer' in changed())
+              || (o().status in ['finished', 'aborted'] && (n().rematchOffer == null || n().rematchOffer == myColor())))
+          && (!('rematchGameId' in changed())
+              || (o().status in ['finished', 'aborted'] && o().rematchGameId == null
+                  && get(/databases/$(database)/documents/games/$(n().rematchGameId)).data.createdBy == me()));
+      }
+
+      // Partien sind öffentlich lesbar, damit Einladungslinks auch vor dem Login funktionieren.
+      allow read: if true;
+      allow create: if signedIn() && validNew() && (openGame() || matchedGame());
+      allow update: if signedIn() && (join() || move() || endGame() || offers());
+      // Offene Partie zurückziehen (Ersteller) oder Einladung ablehnen (Eingeladener)
+      allow delete: if signedIn() && o().status == 'waiting' && (o().createdBy == me() || o().invited == me());
+    }
+
+    // ------------------------------------------------------------ Partiesuche
     match /queue/{uid} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == uid;
+      allow read: if signedIn();
+      allow create: if signedIn() && me() == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.gameId == null;
+      allow update: if signedIn() && (
+        me() == uid
+        // Wer paart, trägt beim Gegner die neue Partie ein (im selben Schritt angelegt).
+        || (resource.data.gameId == null
+            && changed().hasOnly(['gameId'])
+            && getAfter(/databases/$(database)/documents/games/$(request.resource.data.gameId)).data.players.hasAll([me(), uid]))
+      );
+      allow delete: if signedIn() && me() == uid;
     }
   }
 }

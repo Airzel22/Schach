@@ -47,10 +47,11 @@ export async function ensureUserProfile(user: User): Promise<UserProfile> {
   const base = { displayName: user.displayName ?? 'Spieler', photoURL: user.photoURL ?? null }
   if (!snap.exists()) {
     await setDoc(ref, { ...base, ratings: defaultRatings(), createdAt: serverTimestamp() })
-  } else if (snap.data().displayName !== base.displayName || snap.data().photoURL !== base.photoURL) {
-    await setDoc(ref, base, { merge: true })
+  } else if (snap.data().photoURL !== base.photoURL) {
+    // Den Namen nicht überschreiben: er kann in der Online-Lobby geändert werden
+    await setDoc(ref, { photoURL: base.photoURL }, { merge: true })
   }
-  return toProfile(user.uid, { ratings: defaultRatings(), ...snap.data(), ...base })!
+  return toProfile(user.uid, { ratings: defaultRatings(), ...base, ...snap.data(), photoURL: base.photoURL })!
 }
 
 export async function getUserProfile(uid: string): Promise<UserProfile | null> {
