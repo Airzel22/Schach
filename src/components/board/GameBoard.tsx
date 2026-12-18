@@ -114,7 +114,8 @@ export function GameBoard({
           boardStyle: { borderRadius: '6px', overflow: 'hidden' },
           squareRenderer: renderSquareOverlay
             ? ({ square, children }) => (
-                <div className="sq">
+                // Eigener Renderer ersetzt react-chessboards Standard-Div, daher squareStyles hier selbst anwenden
+                <div className="sq" style={styles[square]}>
                   {children}
                   <div className="sq-overlay">{renderSquareOverlay(square)}</div>
                 </div>
