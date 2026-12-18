@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Chessboard } from 'react-chessboard'
 import { OPENINGS } from './data'
-import { useOpeningProgress } from './progress'
+import { formatDue, useOpeningProgress } from './progress'
 import { fenAfter, formatMoves } from './tree'
 import type { Opening } from './types'
 
@@ -16,7 +16,11 @@ const FILTERS: { id: Filter; label: string }[] = [
 
 export default function OpeningsList() {
   const [filter, setFilter] = useState<Filter>('all')
-  const { mastered } = useOpeningProgress()
+  const { mastered, due, card } = useOpeningProgress()
+  const dueNow = due()
+  const nextDue = Math.min(
+    ...OPENINGS.flatMap((o) => o.lines.map((l) => card(o.id, l.id)?.due ?? Infinity)),
+  )
   const list = OPENINGS.filter((o) => filter === 'all' || o.side === filter)
 
   return (
@@ -35,16 +39,33 @@ export default function OpeningsList() {
         </div>
       </header>
 
+      <div className={`card review-banner ${dueNow.length ? 'is-due' : ''}`}>
+        <div className="review-icon">⏰</div>
+        <div className="review-text">
+          <h2>Wiederholung</h2>
+          <p className="muted small">
+            {dueNow.length > 0
+              ? `${dueNow.length} ${dueNow.length === 1 ? 'Variante ist' : 'Varianten sind'} fällig. Wiederhole sie, bevor du sie vergisst.`
+              : Number.isFinite(nextDue)
+                ? `Alles wiederholt. Die nächste Variante ist ${formatDue(nextDue)} dran.`
+                : 'Spiele Varianten im Üben-Modus durch. Sie kommen dann in immer größeren Abständen zur Wiederholung.'}
+          </p>
+        </div>
+        {dueNow.length > 0 && (
+          <Link to="wiederholen" className="btn btn-primary">Jetzt wiederholen</Link>
+        )}
+      </div>
+
       <div className="op-grid">
         {list.map((o) => (
-          <OpeningCard key={o.id} opening={o} done={mastered(o.id).size} />
+          <OpeningCard key={o.id} opening={o} done={mastered(o.id).size} dueCount={dueNow.filter((d) => d.openingId === o.id).length} />
         ))}
       </div>
     </div>
   )
 }
 
-function OpeningCard({ opening, done }: { opening: Opening; done: number }) {
+function OpeningCard({ opening, done, dueCount }: { opening: Opening; done: number; dueCount: number }) {
   const main = opening.lines[0].moves
   const fen = useMemo(() => fenAfter(main, opening.previewPly), [main, opening.previewPly])
   const total = opening.lines.length
@@ -75,6 +96,7 @@ function OpeningCard({ opening, done }: { opening: Opening; done: number }) {
         <div className="op-card-foot">
           <span className="badge">{opening.level}</span>
           <span className="small muted">
+            {dueCount > 0 && <span className="due-pill">⏰ {dueCount} fällig</span>}
             {done}/{total} Varianten
           </span>
         </div>
