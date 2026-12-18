@@ -40,6 +40,7 @@ export const THEMES: Record<string, ThemeInfo> = {
   attackingF2F7: { label: 'Angriff auf f2/f7', text: 'Der schwache Punkt neben dem König in der Eröffnung.', group: 'motiv' },
   advancedPawn: { label: 'Weit vorgerückter Bauer', text: 'Ein Bauer kurz vor der Umwandlung entscheidet.', group: 'motiv' },
   promotion: { label: 'Umwandlung', text: 'Einen Bauern in eine Dame verwandeln.', group: 'motiv' },
+  underPromotion: { label: 'Unterverwandlung', text: 'Den Bauern nicht in eine Dame, sondern in Springer, Turm oder Läufer verwandeln.', group: 'motiv' },
   enPassant: { label: 'En passant', text: 'Den Sonderzug Schlagen im Vorbeigehen nutzen.', group: 'motiv' },
   castling: { label: 'Rochade', text: 'Die Rochade ist der Schlüsselzug.', group: 'motiv' },
 

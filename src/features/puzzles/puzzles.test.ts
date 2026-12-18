@@ -10,7 +10,7 @@ const files = readdirSync(dir).filter((f) => f.startsWith('band-') || f === 'dai
 const all: Puzzle[] = files.flatMap((f) => JSON.parse(readFileSync(new URL(f, dir), 'utf8')) as Puzzle[])
 const mates = JSON.parse(readFileSync(new URL('mates.json', dir), 'utf8')) as Record<string, Puzzle[]>
 
-test('alle Puzzles sind spielbar (legale Züge, Lösung ohne Unterverwandlung)', () => {
+test('alle Puzzles sind spielbar (legale Züge)', () => {
   const list = [...all, ...Object.values(mates).flat()]
   assert.ok(list.length > 5000)
   for (const p of list) {
@@ -19,10 +19,14 @@ test('alle Puzzles sind spielbar (legale Züge, Lösung ohne Unterverwandlung)',
     chess.move({ from: parsed.setup.slice(0, 2), to: parsed.setup.slice(2, 4), promotion: parsed.setup[4] })
     assert.equal(chess.turn(), parsed.color, p.i)
     for (const uci of parsed.solution) {
-      assert.ok(uci.length === 4 || uci[4] === 'q', `Unterverwandlung in ${p.i}`)
       chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] })
     }
   }
+})
+
+test('Unterverwandlungs-Puzzles sind dabei', () => {
+  const under = all.filter((p) => p.m.split(' ').some((m) => m.length === 5 && m[4] !== 'q'))
+  assert.ok(under.length >= 20, String(under.length))
 })
 
 test('Matt-in-N-Aufgaben enden mit Matt', () => {
@@ -46,6 +50,8 @@ test('checkMove akzeptiert die Lösung und alternative Mattzüge', () => {
   assert.equal(checkMove(fen, 'e1e8', 'a1a8'), 'correct') // auch Matt
   assert.equal(checkMove(fen, 'a1a7', 'a1a8'), 'wrong')
   assert.equal(checkMove('8/4P3/8/8/8/2k5/8/2K5 w - - 0 1', 'e7e8', 'e7e8q'), 'correct')
+  // Unterverwandlung: Dame statt Springer ist falsch
+  assert.equal(checkMove('8/4P3/8/8/8/2k5/8/2K5 w - - 0 1', 'e7e8q', 'e7e8n'), 'wrong')
 })
 
 test('pickPuzzle bevorzugt ungesehene Puzzles nahe am Rating und filtert Themen', () => {

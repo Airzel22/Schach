@@ -6,7 +6,7 @@
 //
 // Ergebnis: public/puzzles/band-XXXX.json (je 200 Ratingpunkte), daily.json (Tagespuzzles) und mates.json (Matt in 1/2/3).
 // Ausgewählt werden nur beliebte, oft gespielte Puzzles mit stabiler Wertung, gleichmäßig
-// verteilt über Themen und Schwierigkeit. Unterverwandlungen fehlen (das Brett wandelt noch automatisch in eine Dame um).
+// verteilt über Themen und Schwierigkeit.
 import { createReadStream, mkdirSync, writeFileSync } from 'node:fs'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
@@ -24,7 +24,7 @@ const THEMES = [
   'fork', 'pin', 'skewer', 'discoveredAttack', 'discoveredCheck', 'doubleCheck', 'hangingPiece', 'trappedPiece',
   'sacrifice', 'deflection', 'attraction', 'clearance', 'interference', 'intermezzo', 'xRayAttack',
   'capturingDefender', 'zugzwang', 'quietMove', 'defensiveMove', 'exposedKing', 'kingsideAttack',
-  'queensideAttack', 'attackingF2F7', 'advancedPawn', 'promotion', 'enPassant', 'castling',
+  'queensideAttack', 'attackingF2F7', 'advancedPawn', 'promotion', 'underPromotion', 'enPassant', 'castling',
   'opening', 'middlegame', 'endgame', 'rookEndgame', 'pawnEndgame', 'bishopEndgame', 'knightEndgame',
   'queenEndgame', 'queenRookEndgame', 'oneMove', 'short', 'long', 'veryLong', 'mate', 'crushing', 'advantage',
 ]
@@ -70,7 +70,6 @@ for await (const line of rl) {
   const r = Number(rating)
   const tags = themes.split(' ')
   const p = { i: id, f: fen, m: moves, r, t: tags.filter((t) => KNOWN.has(t)).join(' ') }
-  if (moves.split(' ').some((m) => m.length === 5 && m[4] !== 'q')) continue // Unterverwandlung
   if (dailyDate) daily.push({ ...p, d: dailyDate })
   if (Number(popularity) < 85 || Number(plays) < 800 || Number(rd) > 85) continue
   if (r < MIN_RATING || r >= MAX_RATING) continue
