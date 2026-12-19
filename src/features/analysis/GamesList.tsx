@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
 import { START_FEN } from '../../game/useChessGame'
+import { estimateGameRatings } from './gameRating'
 import { deleteGame, newGameId, saveGame, useSavedGames } from './storage'
 import type { ResultCode, SavedGame, Side } from './types'
 import { isAnalysed } from './useGameAnalysis'
@@ -55,6 +56,7 @@ export default function GamesList() {
           {games.map((g) => {
             const o = outcomeFor(g)
             const acc = g.analysis && g.playerColor ? Math.round(g.analysis.sides[g.playerColor].accuracy) : null
+            const elo = g.analysis && g.playerColor ? estimateGameRatings(g.analysis, g.result)[g.playerColor].elo : null
             return (
               <div key={g.id} className="game-row">
                 <Link to={`/analysis/${g.id}`} className="game-row-main">
@@ -71,7 +73,7 @@ export default function GamesList() {
                     {acc !== null ? (
                       <>
                         <strong>{acc}</strong>
-                        <span className="muted small">Genauigkeit</span>
+                        <span className="muted small">Genauigkeit{elo !== null ? ` · ≈ ${elo} Elo` : ''}</span>
                       </>
                     ) : isAnalysed(g) ? (
                       <span className="muted small">analysiert</span>
@@ -90,6 +92,17 @@ export default function GamesList() {
       )}
     </div>
   )
+}
+
+/** WhiteElo/BlackElo aus den PGN-Kopfzeilen (fehlen oft oder sind „?“). */
+function pgnElos(headers: Record<string, string | undefined>): SavedGame['elos'] {
+  const parse = (v?: string) => {
+    const n = Number(v)
+    return Number.isFinite(n) && n > 0 ? Math.round(n) : undefined
+  }
+  const w = parse(headers.WhiteElo)
+  const b = parse(headers.BlackElo)
+  return w || b ? { ...(w ? { w } : {}), ...(b ? { b } : {}) } : undefined
 }
 
 function ImportPgn({ onDone }: { onDone: () => void }) {
@@ -126,6 +139,7 @@ function ImportPgn({ onDone }: { onDone: () => void }) {
         w: headers.White && headers.White !== '?' ? headers.White : color === 'w' ? 'Du' : 'Weiß',
         b: headers.Black && headers.Black !== '?' ? headers.Black : color === 'b' ? 'Du' : 'Schwarz',
       },
+      elos: pgnElos(headers),
       result,
     })
     onDone()

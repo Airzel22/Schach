@@ -112,6 +112,8 @@ export interface SavedGame {
   /** Farbe des Nutzers (null = unbekannt, z. B. importierte Partie). */
   playerColor: Side | null
   names: Record<Side, string>
+  /** Echte Elo-Zahlen aus der PGN (WhiteElo/BlackElo), falls vorhanden. */
+  elos?: Partial<Record<Side, number>>
   result: ResultCode
   reason?: string
   /** Partie wurde aus einer Analyse heraus weitergespielt. */
