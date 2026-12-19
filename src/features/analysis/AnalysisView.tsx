@@ -262,7 +262,7 @@ export default function AnalysisView() {
           />
         )}
 
-        {cursor === 0 && analysis && !variation && <SummaryTable analysis={analysis} names={names} />}
+        {cursor === 0 && analysis && !variation && <SummaryTable analysis={analysis} game={game} />}
 
         <ReviewMoveList
           sans={game.moves}

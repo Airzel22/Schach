@@ -19,7 +19,8 @@
     "test:bot": "node --test src/features/play-bot/adaptive.test.ts",
     "test:puzzles": "node --test src/features/puzzles/puzzles.test.ts",
     "test:premove": "node --test src/components/board/premove.test.ts",
-    "build:puzzles": "node scripts/build-puzzles.mjs"
+    "build:puzzles": "node scripts/build-puzzles.mjs",
+    "test:analysis": "node --test src/features/analysis/gameRating.test.ts"
   },
   "dependencies": {
     "chess.js": "^1.4.0",

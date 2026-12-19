@@ -1,5 +1,6 @@
 import { formatLine, toGermanSan } from './coach'
-import type { GameAnalysis, MoveReview, PositionEval } from './types'
+import { estimateGameRatings, type SideRating } from './gameRating'
+import type { GameAnalysis, MoveReview, PositionEval, SavedGame, Side } from './types'
 import { CLASS_INFO, formatEval } from './winChance'
 
 interface Props {
@@ -71,10 +72,38 @@ export function CoachCard({ review, fenBefore, analysis, evaluation, cursor, onS
   )
 }
 
-export function SummaryTable({ analysis, names }: { analysis: GameAnalysis; names: { w: string; b: string } }) {
+const RATING_HINT =
+  'Geschätzt aus dem durchschnittlichen Centipawn-Verlust beider Seiten in dieser Partie (kalibriert an echten Lichess-Partien). ' +
+  'Eine einzelne Partie streut stark, rechne mit etwa ±300.'
+
+function RatingCell({ rating, real }: { rating: SideRating; real?: number }) {
+  return (
+    <span className="st-elo" title={`Ø Verlust ${rating.acpl} Centipawns in ${rating.moves} Zügen${rating.reliable ? '' : ' – zu wenige Züge für eine sichere Schätzung'}`}>
+      <span className={rating.reliable ? '' : 'muted'}>
+        {rating.reliable ? '' : '~'}
+        {rating.elo}
+      </span>
+      {real !== undefined && <span className="st-real">echt {real}</span>}
+    </span>
+  )
+}
+
+export function SummaryTable({ analysis, game }: { analysis: GameAnalysis; game: Pick<SavedGame, 'names' | 'result' | 'elos' | 'playerColor'> }) {
   const rows = ['great', 'best', 'excellent', 'good', 'book', 'inaccuracy', 'mistake', 'blunder'] as const
+  const { names } = game
+  const ratings = estimateGameRatings(analysis, game.result)
+  const me: Side | null = game.playerColor
   return (
     <div className="summary-table">
+      {me && (
+        <div className="st-verdict" title={RATING_HINT}>
+          <span className="st-verdict-elo">{ratings[me].elo}</span>
+          <span>
+            So stark hast du in dieser Partie gespielt
+            <span className="muted small"> (Elo-Schätzung{ratings[me].reliable ? '' : ', unsicher: sehr kurze Partie'})</span>
+          </span>
+        </div>
+      )}
       <div className="st-row st-head">
         <span />
         <span>{names.w}</span>
@@ -84,6 +113,11 @@ export function SummaryTable({ analysis, names }: { analysis: GameAnalysis; name
         <span>Genauigkeit</span>
         <span>{Math.round(analysis.sides.w.accuracy)}</span>
         <span>{Math.round(analysis.sides.b.accuracy)}</span>
+      </div>
+      <div className="st-row st-rating" title={RATING_HINT}>
+        <span>Elo-Schätzung ⓘ</span>
+        <RatingCell rating={ratings.w} real={game.elos?.w} />
+        <RatingCell rating={ratings.b} real={game.elos?.b} />
       </div>
       {rows.map((c) => (
         <div className="st-row" key={c}>

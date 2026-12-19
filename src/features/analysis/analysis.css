@@ -63,6 +63,12 @@
 .st-row span:not(:first-child) { text-align: center; font-variant-numeric: tabular-nums; }
 .st-head { color: var(--muted); font-size: 0.75rem; font-weight: 700; }
 .st-head span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-rating { font-weight: 800; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; margin-bottom: 0.2rem; cursor: help; }
+.st-elo { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.st-real { font-size: 0.68rem; font-weight: 500; color: var(--muted); }
+.st-verdict { display: flex; align-items: center; gap: 0.7rem; padding: 0.55rem 0.7rem; margin-bottom: 0.5rem; border-radius: 8px; background: rgba(232, 163, 61, 0.12); border: 1px solid rgba(232, 163, 61, 0.35); cursor: help; }
+.st-acc + .st-rating { margin-top: 0; }
+.st-verdict-elo { font-size: 1.6rem; font-weight: 800; color: #e8a33d; font-variant-numeric: tabular-nums; }
 .st-acc { font-weight: 800; font-size: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; margin-bottom: 0.2rem; }
 
 .analysis-tools { display: flex; flex-direction: column; gap: 0.5rem; }
@@ -123,3 +129,5 @@
 [data-theme='light'] .outcome.win { color: #3f7d1c; }
 [data-theme='light'] .outcome.loss { color: #b8321f; }
 [data-theme='light'] .eval-bar { background: #2a2d33; }
+
+.summary-table .st-acc { border-bottom: 0; margin-bottom: 0; padding-bottom: 0.22rem; }
